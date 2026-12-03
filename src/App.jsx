@@ -1,0 +1,1336 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { SITE_CONFIG } from './config.js';
+import { CATALOG_DATA } from './data/catalogData.js';
+
+function getTypeBadgeClass(type) {
+  if (type === 'App') return 'type-app';
+  if (type === 'Web + App') return 'type-webapp';
+  if (type === 'AI' || type === 'AI/ML') return 'type-ai';
+  return '';
+}
+
+function ProjectThumb({ project }) {
+  const numLabel = `#${String(project.no).padStart(2, '0')}`;
+  const primaryTech = project.tech.split(',')[0].trim();
+  const isAi = project.type === 'AI' || project.type === 'AI/ML';
+  const isAppOnly = project.type === 'App';
+  const isWebApp = project.type === 'Web + App';
+
+  if (isAi) {
+    return (
+      <div className="project-thumb thumb-ai" aria-hidden="true">
+        <div className="thumb-chrome">
+          <span />
+          <span />
+          <span />
+          <small>
+            {numLabel} · {project.type} Engine
+          </small>
+        </div>
+        <div className="thumb-ai-panel">
+          <div className="thumb-ai-bars">
+            <div className="thumb-ai-bar">
+              <span style={{ width: '88%' }} />
+            </div>
+            <div className="thumb-ai-bar">
+              <span style={{ width: '72%' }} />
+            </div>
+            <div className="thumb-ai-bar">
+              <span style={{ width: '94%' }} />
+            </div>
+          </div>
+          <div className="thumb-ai-foot">
+            <span>{primaryTech}</span>
+            <span>Model Ready</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAppOnly) {
+    return (
+      <div className="project-thumb thumb-app" aria-hidden="true">
+        <div className="thumb-chrome">
+          <span />
+          <span />
+          <span />
+          <small>{numLabel} · Mobile App</small>
+        </div>
+        <div className="thumb-ui">
+          <div className="thumb-phone">
+            <div className="thumb-phone-screen">
+              <div className="thumb-phone-bar" />
+              <div className="thumb-phone-box" />
+            </div>
+          </div>
+          <div className="thumb-content">
+            <div className="thumb-panel">
+              <span>Android / iOS</span>
+              <span className="thumb-pill">{primaryTech}</span>
+            </div>
+            <div className="thumb-row">
+              <div className="thumb-box" />
+              <div className="thumb-box accent" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`project-thumb ${isWebApp ? 'thumb-webapp' : ''}`} aria-hidden="true">
+      <div className="thumb-chrome">
+        <span />
+        <span />
+        <span />
+        <small>
+          {numLabel} · {project.type}
+        </small>
+      </div>
+      <div className="thumb-ui">
+        <div className="thumb-nav" />
+        <div className="thumb-content">
+          <div className="thumb-row">
+            <div className="thumb-box" />
+            <div className="thumb-box" />
+            <div className="thumb-box accent" />
+          </div>
+          <div className="thumb-panel">
+            <span>{isWebApp ? 'Web + Mobile' : project.cat}</span>
+            <span className="thumb-pill">{primaryTech}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [navOpen, setNavOpen] = useState(false);
+  const [cat, setCat] = useState('All');
+  const [techFilter, setTechFilter] = useState('');
+  const [search, setSearch] = useState('');
+
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [showMobileSticky, setShowMobileSticky] = useState(false);
+
+  const [selectedProjectModal, setSelectedProjectModal] = useState(null);
+  const [policyModal, setPolicyModal] = useState(null);
+
+  const [selectedPackage, setSelectedPackage] = useState('');
+  const [step, setStep] = useState('form'); // form | confirm | done
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    course: '',
+    budget: '',
+    project: ''
+  });
+  const [formError, setFormError] = useState('');
+  const [payError, setPayError] = useState('');
+  const [payBusy, setPayBusy] = useState(false);
+  const [payBtnLabel, setPayBtnLabel] = useState('Pay ₹11 & Book Consultation');
+  const [receipt, setReceipt] = useState(null);
+
+  const videoRef = useRef(null);
+  const heroRef = useRef(null);
+  const consultRef = useRef(null);
+  const nameInputRef = useRef(null);
+  const storiesTrackRef = useRef(null);
+
+  const brand = SITE_CONFIG.brandName;
+  const waDigits = (SITE_CONFIG.contact.whatsappNumber || '').replace(/\D/g, '');
+  const realTestimonials = useMemo(
+    () => (SITE_CONFIG.testimonials || []).filter((t) => !t.sample),
+    []
+  );
+
+  const filteredProjects = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const tf = techFilter.trim().toLowerCase();
+    return CATALOG_DATA.projects.filter((p) => {
+      if (cat !== 'All' && p.cat !== cat) return false;
+      if (tf && !p.tech.toLowerCase().includes(tf)) return false;
+      if (!q) return true;
+      return (
+        p.t.toLowerCase().includes(q) ||
+        p.d.toLowerCase().includes(q) ||
+        p.tech.toLowerCase().includes(q) ||
+        p.type.toLowerCase().includes(q) ||
+        p.cat.toLowerCase().includes(q) ||
+        String(p.no).padStart(2, '0').includes(q)
+      );
+    });
+  }, [cat, techFilter, search]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedProjectModal(null);
+        setPolicyModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    const consultEl = consultRef.current;
+    if (!heroEl || !consultEl || typeof IntersectionObserver === 'undefined') return;
+    let heroVisible = true;
+    let consultVisible = false;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.target === heroEl) heroVisible = entry.isIntersecting;
+          if (entry.target === consultEl) consultVisible = entry.isIntersecting;
+        });
+        setShowMobileSticky(!heroVisible && !consultVisible);
+      },
+      { threshold: 0.1 }
+    );
+    obs.observe(heroEl);
+    obs.observe(consultEl);
+    return () => obs.disconnect();
+  }, []);
+
+  function handleWatchWithSound() {
+    const v = videoRef.current;
+    if (v) {
+      v.currentTime = 0;
+      v.muted = false;
+      v.loop = false;
+      v.controls = true;
+      v.play().catch(() => {});
+    }
+    setSoundEnabled(true);
+  }
+
+  function scrollToConsultAndFocus() {
+    consultRef.current?.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => nameInputRef.current?.focus(), 350);
+  }
+
+  function handleEnquireProject(projectTitle) {
+    setForm((prev) => ({ ...prev, project: projectTitle }));
+    setStep('form');
+    setSelectedProjectModal(null);
+    scrollToConsultAndFocus();
+  }
+
+  function handleChoosePackage(pkg) {
+    setSelectedPackage(`${pkg.name} (${pkg.price})`);
+    setForm((prev) => ({
+      ...prev,
+      budget: prev.budget || pkg.suggestedBudget
+    }));
+    setStep('form');
+    scrollToConsultAndFocus();
+  }
+
+  function handleContinueForm(e) {
+    e.preventDefault();
+    const name = form.name.trim();
+    const digits = form.phone.trim().replace(/\D/g, '');
+    if (name.length < 2) {
+      setFormError('Please enter your full name (at least 2 characters).');
+      return;
+    }
+    if (!(digits.length === 10 || (digits.length === 12 && digits.startsWith('91')))) {
+      setFormError('Please enter a valid 10-digit WhatsApp / mobile number.');
+      return;
+    }
+    if (!form.course) {
+      setFormError('Please select your course.');
+      return;
+    }
+    if (!form.budget) {
+      setFormError('Please select your budget range.');
+      return;
+    }
+    if (!form.project) {
+      setFormError('Please select the project you are interested in.');
+      return;
+    }
+    setFormError('');
+    setStep('confirm');
+  }
+
+  function ensureRazorpayLoaded() {
+    if (typeof window.Razorpay === 'function') return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      s.async = true;
+      s.onload = () => resolve(typeof window.Razorpay === 'function');
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+
+  async function handleRazorpayPay() {
+    setPayError('');
+    setPayBusy(true);
+    setPayBtnLabel('Loading Razorpay...');
+
+    const sdkReady = await ensureRazorpayLoaded();
+    if (!sdkReady) {
+      setPayError('Razorpay Checkout script could not load. Please check your internet connection and reload.');
+      setPayBusy(false);
+      setPayBtnLabel('Pay ₹11 & Book Consultation');
+      return;
+    }
+
+    setPayBtnLabel('Creating payment order...');
+
+    try {
+      const orderRes = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          phone: form.phone.trim(),
+          course: form.course,
+          budget: form.budget,
+          project: form.project,
+          selected_package: selectedPackage
+        })
+      });
+      const orderData = await orderRes.json().catch(() => ({}));
+      if (!orderRes.ok || !orderData.ok) {
+        throw new Error(orderData.error || 'Unable to create Razorpay order.');
+      }
+
+      const options = {
+        key: orderData.key_id,
+        amount: orderData.amount,
+        currency: orderData.currency || 'INR',
+        name: brand,
+        description: 'Final Year Project Consultation Booking Fee (₹11)',
+        order_id: orderData.order_id,
+        prefill: {
+          name: form.name.trim(),
+          contact: form.phone.trim()
+        },
+        notes: {
+          inquiry_id: orderData.inquiry_id,
+          course: form.course,
+          project: form.project,
+          budget: form.budget,
+          package: selectedPackage || 'Not specified'
+        },
+        theme: { color: '#2F5BFF' },
+        modal: {
+          ondismiss: () => {
+            setPayBusy(false);
+            setPayBtnLabel('Pay ₹11 & Book Consultation');
+          }
+        },
+        handler: async (response) => {
+          setPayBtnLabel('Verifying payment...');
+          try {
+            const verifyRes = await fetch('/api/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                inquiry_id: orderData.inquiry_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              })
+            });
+            const verifyData = await verifyRes.json().catch(() => ({}));
+            if (!verifyRes.ok || !verifyData.ok) {
+              throw new Error(verifyData.error || 'Payment verification failed.');
+            }
+            setReceipt(verifyData);
+            setPayBusy(false);
+            setPayBtnLabel('Pay ₹11 & Book Consultation');
+            setStep('done');
+          } catch (verifyErr) {
+            setPayError(verifyErr.message);
+            setPayBusy(false);
+            setPayBtnLabel('Pay ₹11 & Book Consultation');
+          }
+        }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', (resp) => {
+        setPayError(resp?.error?.description || 'Payment failed or was cancelled.');
+        setPayBusy(false);
+        setPayBtnLabel('Pay ₹11 & Book Consultation');
+      });
+      rzp.open();
+    } catch (err) {
+      setPayError(err.message);
+      setPayBusy(false);
+      setPayBtnLabel('Pay ₹11 & Book Consultation');
+    }
+  }
+
+  function handleResetBooking() {
+    setForm({ name: '', phone: '', course: '', budget: '', project: '' });
+    setSelectedPackage('');
+    setReceipt(null);
+    setPayError('');
+    setFormError('');
+    setStep('form');
+  }
+
+  const stepIndex = step === 'form' ? 0 : step === 'confirm' ? 1 : 2;
+  const whatsappFabHref = waDigits
+    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(SITE_CONFIG.contact.whatsappDefaultMessage)}`
+    : '#consult';
+
+  const policyContent = {
+    privacy: {
+      title: 'Privacy Policy',
+      paragraphs: [
+        `${brand} collects your name, WhatsApp number, course, and project preferences solely to schedule your consultation and share project details.`,
+        'We never sell or share your contact number with third-party marketers. Payments are processed securely via Razorpay.'
+      ]
+    },
+    terms: {
+      title: 'Terms & Conditions',
+      paragraphs: [
+        `Projects, source code, documentation, and live practical training provided by ${brand} are intended for educational learning, guided final-year development, and viva preparation.`,
+        'Internship certificates are awarded after completing the required training and evaluation tasks in the Premium package.'
+      ]
+    },
+    refund: {
+      title: 'Refund & Booking Fee Policy',
+      paragraphs: [
+        'The ₹11 consultation booking fee is 100% adjusted against any project package you choose.',
+        'If our team cannot match a suitable project or technology stack for your college requirements during the consultation, the ₹11 fee is refunded to your original payment method within 5–7 business days.'
+      ]
+    },
+    social: {
+      title: 'Social Links Coming Soon',
+      paragraphs: [
+        `Official social media profile links for ${brand} will be added shortly. Use the consultation form to connect directly.`
+      ]
+    }
+  };
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
+      {/* HEADER */}
+      <header className="site-header">
+        <div className="container header-inner">
+          <a href="#" className="brand" aria-label={`${brand} Home`}>
+            <span className="brand-logo">
+              {SITE_CONFIG.logoImageUrl ? (
+                <img src={SITE_CONFIG.logoImageUrl} alt={`${brand} logo`} />
+              ) : (
+                SITE_CONFIG.logoText
+              )}
+            </span>
+            <span className="brand-name">{brand}</span>
+          </a>
+
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-expanded={navOpen}
+            aria-controls="primary-nav"
+            aria-label="Toggle navigation menu"
+            onClick={() => setNavOpen((v) => !v)}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+
+          <nav className={`primary-nav ${navOpen ? 'open' : ''}`} id="primary-nav" aria-label="Primary">
+            <a href="#projects" onClick={() => setNavOpen(false)}>Projects</a>
+            <a href="#services" onClick={() => setNavOpen(false)}>Services</a>
+            <a href="#how-it-works" onClick={() => setNavOpen(false)}>How It Works</a>
+            <a href="#packages" onClick={() => setNavOpen(false)}>Packages</a>
+            <a href="#faq" onClick={() => setNavOpen(false)}>FAQ</a>
+            <a href="#consult" className="btn-nav-mobile" onClick={() => setNavOpen(false)}>
+              Book ₹11 Consultation
+            </a>
+          </nav>
+
+          <a href="#consult" className="btn-nav">
+            Book ₹11 Consultation
+          </a>
+        </div>
+      </header>
+
+      <main id="main-content">
+        {/* HERO */}
+        <section className="hero container" id="hero-section" ref={heroRef}>
+          <div className="hero-copy">
+            <div className="pill-badge">FOR BCA · MCA · B.TECH · BE · BSC IT · MSC IT · DIPLOMA IT</div>
+            <h1>
+              Complete Your Final Year Project with <span className="text-accent">Expert Developer Support</span>
+            </h1>
+            <p className="hero-sub">
+              Get everything you need for your final-year project – working project development, complete source code,
+              1-on-1 developer guidance, live practical training, PPT, project reports, and internship opportunities.
+            </p>
+            <div className="hero-actions">
+              <a href="#consult" className="btn btn-primary">
+                Book ₹11 Consultation →
+              </a>
+              <a href="#projects" className="btn btn-outline">
+                Explore 30 Projects
+              </a>
+            </div>
+            <div className="hero-micro-trust">
+              <span>✓ ₹11 100% adjusted in package</span>
+              <span>✓ Same-day WhatsApp demo</span>
+              <span>✓ Source code + Report + PPT</span>
+            </div>
+            <div className="hero-points">
+              {CATALOG_DATA.heroPoints.map((pt) => (
+                <div className="hero-point" key={pt}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F5BFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" fill="#EAF0FF" stroke="none" />
+                    <path d="M7.5 12.5l3 3 6-6.5" />
+                  </svg>
+                  <span>{pt}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="hero-visual">
+            <div className="video-stage">
+              <div className="video-frame">
+                <video
+                  ref={videoRef}
+                  src="/assets/college-project-ad.mp4"
+                  poster="/assets/video-poster.jpg"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label="47-second final year project overview video"
+                />
+                {!soundEnabled && (
+                  <div className="video-overlay">
+                    <button type="button" className="video-sound-btn" onClick={handleWatchWithSound}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                      </svg>
+                      <span>Watch with Sound (0:47)</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="video-cta-strip">
+                <span>47-sec overview · Source code, PPT &amp; viva prep</span>
+                <a href="#consult">Book ₹11 Slot →</a>
+              </div>
+            </div>
+
+            <div className="hero-floats-grid">
+              {CATALOG_DATA.floats.map((f) => (
+                <div className="float-badge" key={f.t}>
+                  <span className="float-icon" style={{ background: f.bg, color: f.fg }}>
+                    {f.icon}
+                  </span>
+                  <span>{f.t}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* STATS & DEGREE OUTCOMES */}
+        <section className="container section-social">
+          <div className="stats-grid">
+            {CATALOG_DATA.stats.map((s) => (
+              <div className="stat-card" key={s.small}>
+                <div className="stat-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2F5BFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={s.icon} />
+                  </svg>
+                </div>
+                <div>
+                  <div className="stat-big">{s.big}</div>
+                  <div className="stat-small">{s.small}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="stories-header">
+            <div>
+              <div className="eyebrow">
+                {realTestimonials.length > 0 ? 'STUDENT STORIES' : 'BUILT FOR EVERY DEGREE'}
+              </div>
+              <h2>
+                {realTestimonials.length > 0
+                  ? 'What students say about their project'
+                  : 'Tailored support for your course & viva'}
+              </h2>
+            </div>
+            {realTestimonials.length > 0 && (
+              <div className="stories-controls">
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Scroll stories left"
+                  onClick={() => storiesTrackRef.current?.scrollBy({ left: -350, behavior: 'smooth' })}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Scroll stories right"
+                  onClick={() => storiesTrackRef.current?.scrollBy({ left: 350, behavior: 'smooth' })}
+                >
+                  →
+                </button>
+              </div>
+            )}
+          </div>
+
+          {realTestimonials.length > 0 ? (
+            <div className="stories-track" ref={storiesTrackRef}>
+              {realTestimonials.map((t, idx) => {
+                const initials =
+                  t.name
+                    .replace(/[^A-Za-z ]/g, '')
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((w) => w[0])
+                    .join('')
+                    .toUpperCase() || 'ST';
+                return (
+                  <article className="story-card" key={idx}>
+                    <div className="story-quote">{t.quote}</div>
+                    <div className="story-author">
+                      <div className="story-avatar">{initials}</div>
+                      <div>
+                        <div className="story-name">{t.name}</div>
+                        <div className="story-course">{t.course}</div>
+                        <div className="story-project">{t.project}</div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="outcomes-grid">
+              {CATALOG_DATA.degreeOutcomes.map((o) => (
+                <article className="outcome-card" key={o.tag}>
+                  <span className="outcome-tag">{o.tag}</span>
+                  <h3>{o.title}</h3>
+                  <p>{o.desc}</p>
+                  <div className="outcome-highlight">{o.highlight}</div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* SERVICES */}
+        <section id="services" className="section-dark">
+          <div className="container section-pad">
+            <div className="section-head-narrow">
+              <div className="eyebrow eyebrow-light">OUR SERVICES</div>
+              <h2>Everything You Need to Complete Your Final Year Project</h2>
+              <p className="text-light-muted">Pick the services you need. They come as part of the package you choose.</p>
+            </div>
+            <div className="grid-3 services-grid">
+              {CATALOG_DATA.services.map((sv) => (
+                <article className="service-card" key={sv.t}>
+                  <div className="service-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d={sv.icon} />
+                    </svg>
+                  </div>
+                  <h3>{sv.t}</h3>
+                  <p>{sv.d}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* HOW IT WORKS */}
+        <section id="how-it-works" className="container section-pad-sm">
+          <div className="section-head-center">
+            <div className="eyebrow">HOW IT WORKS</div>
+            <h2>From enquiry to viva-ready in 4 clear steps</h2>
+            <p className="text-muted">Transparent process, fast project setup, and dedicated mentorship until your submission.</p>
+          </div>
+          <div className="workflow-grid">
+            {CATALOG_DATA.workflow.map((w) => (
+              <article className="workflow-card" key={w.step}>
+                <span className="workflow-step">STEP {w.step}</span>
+                <h3>{w.title}</h3>
+                <p>{w.desc}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* PROJECT CATALOG */}
+        <section id="projects" className="container section-pad">
+          <div className="catalog-top">
+            <div className="section-head-narrow">
+              <div className="eyebrow">30 REAL-WORLD PROJECTS</div>
+              <h2>Find the right project for your final semester</h2>
+              <p className="text-muted">
+                Explore all 30 projects across Business Software &amp; CRM, Web &amp; Mobile Apps, and AI &amp; Machine Learning.
+              </p>
+            </div>
+            <div className="catalog-search-wrap">
+              <label htmlFor="project-search" className="sr-only">
+                Search projects by title, type, or tech stack
+              </label>
+              <input
+                id="project-search"
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by title, type, or tech (e.g. Flutter, Next.js, AI)..."
+              />
+            </div>
+          </div>
+
+          <div className="chips-bar" role="tablist" aria-label="Project categories">
+            {CATALOG_DATA.categories.map((c) => {
+              const count =
+                c === 'All'
+                  ? CATALOG_DATA.projects.length
+                  : CATALOG_DATA.projects.filter((p) => p.cat === c).length;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  role="tab"
+                  aria-selected={cat === c}
+                  className={`chip-btn ${cat === c ? 'active' : ''}`}
+                  onClick={() => setCat(c)}
+                >
+                  {c} ({count})
+                </button>
+              );
+            })}
+          </div>
+
+          {techFilter && (
+            <div className="tech-filter-bar">
+              <span>
+                Filtered by tech: <strong>{techFilter}</strong>
+              </span>
+              <button type="button" className="link-btn" onClick={() => setTechFilter('')}>
+                Clear filter
+              </button>
+            </div>
+          )}
+
+          <div className="catalog-meta-row">
+            <div className="catalog-meta">
+              {filteredProjects.length
+                ? `Showing ${filteredProjects.length} of ${CATALOG_DATA.projects.length} projects`
+                : 'No projects match that filter. Try clearing the search or technology filter.'}
+            </div>
+            <div className="catalog-quick-links">
+              <a href="#packages">Compare Packages ↓</a>
+              <a href="#consult">Book ₹11 Consultation ↓</a>
+            </div>
+          </div>
+
+          <div className="grid-3 projects-grid">
+            {filteredProjects.map((p) => {
+              const numLabel = `#${String(p.no).padStart(2, '0')}`;
+              return (
+                <article className="project-card" key={p.id}>
+                  <ProjectThumb project={p} />
+                  <div className="project-body">
+                    <div className="project-meta-top">
+                      <span className="project-cat">
+                        {numLabel} · {p.cat}
+                      </span>
+                      <span className={`project-type-badge ${getTypeBadgeClass(p.type)}`}>{p.type}</span>
+                    </div>
+                    <h3 className="project-title">{p.t}</h3>
+                    <p className="project-desc">{p.d}</p>
+                    <div className="project-tech">
+                      <strong>Tech:</strong> {p.tech}
+                    </div>
+                    <div className="project-actions">
+                      <button
+                        type="button"
+                        className="btn-card btn-card-outline"
+                        onClick={() => setSelectedProjectModal(p)}
+                      >
+                        View Details
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-card btn-card-primary"
+                        onClick={() => handleEnquireProject(p.t)}
+                      >
+                        Enquire Now
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* RECOMMENDED TECHNOLOGY COVERAGE */}
+          <div className="tech-coverage-block">
+            <div className="tech-coverage-head">
+              <div>
+                <div className="eyebrow">RECOMMENDED TECHNOLOGY COVERAGE</div>
+                <h3>Supported Tech Stacks (Click any stack to filter projects)</h3>
+              </div>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  setCat('All');
+                  setTechFilter('');
+                  setSearch('');
+                }}
+              >
+                Show all 30 projects
+              </button>
+            </div>
+            <div className="tech-coverage-grid">
+              {CATALOG_DATA.techCoverage.map((item) => (
+                <button
+                  key={item.tech}
+                  type="button"
+                  className={`tech-card ${techFilter === item.filterKey ? 'active' : ''}`}
+                  onClick={() => {
+                    setTechFilter((prev) => (prev === item.filterKey ? '' : item.filterKey));
+                    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                >
+                  <div className="tech-card-title">{item.tech}</div>
+                  <div className="tech-card-sub">{item.suitable}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* PACKAGES */}
+        <section id="packages" className="container section-packages">
+          <div className="section-head-center">
+            <div className="eyebrow eyebrow-purple">PACKAGES</div>
+            <h2>Choose the support you need</h2>
+            <p className="text-muted">Your ₹11 consultation fee is 100% adjusted against whichever package you select.</p>
+          </div>
+          <div className="grid-3 packages-grid">
+            {SITE_CONFIG.packages.map((pk) => (
+              <article className={`package-card ${pk.featured ? 'featured' : ''}`} key={pk.id}>
+                <div className="package-badge">{pk.badge}</div>
+                <h3 className="package-name">{pk.name}</h3>
+                <div className="package-desc">{pk.desc}</div>
+                <div className="package-price">{pk.price}</div>
+                <div className="package-items">
+                  {pk.items.map((it) => (
+                    <div className="package-item" key={it}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', marginTop: 2 }}>
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                      </svg>
+                      <span>{it}</span>
+                    </div>
+                  ))}
+                </div>
+                <button type="button" className="package-btn" onClick={() => handleChoosePackage(pk)}>
+                  Choose {pk.name}
+                </button>
+              </article>
+            ))}
+          </div>
+          <p className="package-footnote">{SITE_CONFIG.packageFootnote}</p>
+        </section>
+
+        {/* CONSULTATION FORM */}
+        <section id="consult" className="container section-consult" ref={consultRef}>
+          <div className="consult-card">
+            <div className="consult-info">
+              <div className="eyebrow">TALK TO US</div>
+              <h2>Book Your Project Consultation</h2>
+              <p className="text-muted">
+                Share your project requirements and reserve a 1-on-1 slot with our consultant for just ₹11. We&apos;ll walk
+                you through demos, packages, and training options.
+              </p>
+
+              <div className="steps-list">
+                {[
+                  { n: 1, t: 'Share your details' },
+                  { n: 2, t: 'Confirm & pay ₹11 booking fee' },
+                  { n: 3, t: 'Talk to our project consultant' }
+                ].map((s, i) => (
+                  <div className={`step-row ${stepIndex >= i ? 'active' : ''}`} key={s.n}>
+                    <span className="step-num">{s.n}</span>
+                    <span className="step-title">{s.t}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="trust-box">
+                <strong>₹11 Booking Fee Guarantee:</strong> {SITE_CONFIG.bookingFee.policySummary}
+              </div>
+            </div>
+
+            <div className="consult-form-wrap">
+              {step === 'form' && (
+                <form className="consult-form" onSubmit={handleContinueForm} noValidate>
+                  {selectedPackage && (
+                    <div className="selected-pkg-banner">
+                      <span>
+                        Selected Package: <strong>{selectedPackage}</strong>
+                      </span>
+                      <button type="button" className="link-btn" onClick={() => setSelectedPackage('')}>
+                        Change
+                      </button>
+                    </div>
+                  )}
+
+                  <div>
+                    <label htmlFor="c-name">Full Name</label>
+                    <input
+                      ref={nameInputRef}
+                      id="c-name"
+                      type="text"
+                      placeholder="e.g. Priya Sharma"
+                      autoComplete="name"
+                      value={form.name}
+                      onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="c-phone">WhatsApp / Mobile Number</label>
+                    <input
+                      id="c-phone"
+                      type="tel"
+                      placeholder="+91 98XXX XXXXX"
+                      autoComplete="tel"
+                      value={form.phone}
+                      onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-row-2">
+                    <div>
+                      <label htmlFor="c-course">Course</label>
+                      <select
+                        id="c-course"
+                        value={form.course}
+                        onChange={(e) => setForm((f) => ({ ...f, course: e.target.value }))}
+                        required
+                      >
+                        <option value="">Select course</option>
+                        {CATALOG_DATA.courses.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="c-budget">Budget Range</label>
+                      <select
+                        id="c-budget"
+                        value={form.budget}
+                        onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))}
+                        required
+                      >
+                        <option value="">Select budget</option>
+                        {CATALOG_DATA.budgets.map((b) => (
+                          <option key={b} value={b}>
+                            {b}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="c-project">Project Interested In</label>
+                    <select
+                      id="c-project"
+                      value={form.project}
+                      onChange={(e) => setForm((f) => ({ ...f, project: e.target.value }))}
+                      required
+                    >
+                      <option value="">Select a project</option>
+                      {CATALOG_DATA.projects.map((p) => (
+                        <option key={p.id} value={p.t}>
+                          #{String(p.no).padStart(2, '0')} – {p.t} ({p.type})
+                        </option>
+                      ))}
+                      <option value="Not sure yet – help me choose">Not sure yet – help me choose</option>
+                    </select>
+                  </div>
+
+                  {formError && (
+                    <div className="alert-error" role="alert" aria-live="polite">
+                      {formError}
+                    </div>
+                  )}
+
+                  <button type="submit" className="btn btn-primary btn-full">
+                    Continue to Booking (₹11) →
+                  </button>
+                  <p className="form-note">
+                    Nominal ₹11 fee is 100% adjustable against your package. We never share your number.{' '}
+                    <button type="button" className="inline-link-btn" onClick={() => setPolicyModal('privacy')}>
+                      Privacy Policy
+                    </button>
+                  </p>
+                </form>
+              )}
+
+              {step === 'confirm' && (
+                <div className="consult-confirm">
+                  <h3>Confirm Your Consultation</h3>
+                  <p className="text-muted">
+                    Review your details and complete the ₹11 booking fee via Razorpay to confirm your consultation slot.
+                  </p>
+
+                  <div className="summary-box">
+                    <div className="summary-row">
+                      <span>Name</span>
+                      <span>{form.name}</span>
+                    </div>
+                    <div className="summary-row">
+                      <span>WhatsApp</span>
+                      <span>{form.phone}</span>
+                    </div>
+                    <div className="summary-row">
+                      <span>Course</span>
+                      <span>{form.course}</span>
+                    </div>
+                    <div className="summary-row">
+                      <span>Project</span>
+                      <span>{form.project}</span>
+                    </div>
+                    <div className="summary-row">
+                      <span>Budget</span>
+                      <span>{form.budget}</span>
+                    </div>
+                    {selectedPackage && (
+                      <div className="summary-row">
+                        <span>Package</span>
+                        <span>{selectedPackage}</span>
+                      </div>
+                    )}
+                    <div className="summary-total">
+                      <span>Booking Fee</span>
+                      <span>₹{SITE_CONFIG.bookingFee.amountInr}</span>
+                    </div>
+                  </div>
+
+                  <p className="policy-callout">{SITE_CONFIG.bookingFee.policySummary}</p>
+
+                  {payError && (
+                    <div className="alert-error" role="alert" aria-live="polite">
+                      {payError}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-full"
+                    disabled={payBusy}
+                    onClick={handleRazorpayPay}
+                  >
+                    {payBtnLabel}
+                  </button>
+
+                  <div className="confirm-footer">
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => {
+                        setPayError('');
+                        setStep('form');
+                      }}
+                    >
+                      ← Edit details
+                    </button>
+                    <span className="razorpay-trust">Secure payment via Razorpay · UPI · Cards · NetBanking</span>
+                  </div>
+                </div>
+              )}
+
+              {step === 'done' && (
+                <div className="consult-done">
+                  <div className="done-icon">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  </div>
+                  <h3>Consultation booked!</h3>
+                  <p className="text-muted">
+                    Thanks, <strong>{form.name}</strong>. Our project consultant will contact you on WhatsApp (
+                    <span>{form.phone}</span>) shortly.
+                  </p>
+                  <div className="receipt-box">
+                    <div>
+                      Inquiry ID: <strong>{receipt?.inquiry_id || '-'}</strong>
+                    </div>
+                    <div>
+                      Payment ID: <strong>{receipt?.payment_id || '-'}</strong>
+                    </div>
+                    <div>
+                      Amount Paid: <strong>₹11 (INR)</strong>
+                    </div>
+                  </div>
+                  <div className="done-actions">
+                    {waDigits && (
+                      <a
+                        href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+                          `Hi! I just booked a consultation (Inquiry ID: ${receipt?.inquiry_id}, Payment ID: ${receipt?.payment_id}) for ${form.project}.`
+                        )}`}
+                        className="btn btn-whatsapp"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Chat on WhatsApp Now
+                      </a>
+                    )}
+                    <button type="button" className="btn btn-outline" onClick={handleResetBooking}>
+                      Book Another Consultation
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="container section-faq">
+          <h2 className="faq-heading">Questions students ask</h2>
+          <div className="faq-list">
+            {CATALOG_DATA.faqs.map((f) => (
+              <details className="faq-item" key={f.q}>
+                <summary>
+                  <span>{f.q}</span>
+                  <span className="faq-plus" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div className="faq-answer">{f.a}</div>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* FINAL CTA */}
+        <section className="section-dark">
+          <div className="container final-cta">
+            <h2>Your final year project deserves more than just a submission.</h2>
+            <p className="text-light-muted">
+              Pick a real project, learn how it works with a dedicated developer, and walk into your viva ready.
+            </p>
+            <div className="final-cta-actions">
+              <a href="#projects" className="btn btn-primary">
+                Explore Projects →
+              </a>
+              <a href="#consult" className="btn btn-outline-light">
+                Book a Consultation
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* FOOTER */}
+      <footer className="site-footer">
+        <div className="container footer-inner">
+          <div>
+            © {brand} · {SITE_CONFIG.tagline}
+          </div>
+          <div className="footer-links">
+            <button type="button" className="footer-link-btn" onClick={() => setPolicyModal('privacy')}>
+              Privacy Policy
+            </button>
+            <button type="button" className="footer-link-btn" onClick={() => setPolicyModal('terms')}>
+              Terms
+            </button>
+            <button type="button" className="footer-link-btn" onClick={() => setPolicyModal('refund')}>
+              Refund Policy
+            </button>
+            <a
+              href={SITE_CONFIG.social.instagram || '#'}
+              target={SITE_CONFIG.social.instagram ? '_blank' : undefined}
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                if (!SITE_CONFIG.social.instagram) {
+                  e.preventDefault();
+                  setPolicyModal('social');
+                }
+              }}
+            >
+              Instagram
+            </a>
+            <a
+              href={SITE_CONFIG.social.linkedin || '#'}
+              target={SITE_CONFIG.social.linkedin ? '_blank' : undefined}
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                if (!SITE_CONFIG.social.linkedin) {
+                  e.preventDefault();
+                  setPolicyModal('social');
+                }
+              }}
+            >
+              LinkedIn
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      {/* WHATSAPP FAB */}
+      <a
+        href={whatsappFabHref}
+        className="whatsapp-fab"
+        aria-label="Chat on WhatsApp"
+        target={waDigits ? '_blank' : undefined}
+        rel={waDigits ? 'noopener noreferrer' : undefined}
+      >
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z" />
+        </svg>
+      </a>
+
+      {/* MOBILE STICKY CONVERSION BAR */}
+      {showMobileSticky && (
+        <div className="mobile-sticky-cta">
+          <div className="mobile-sticky-copy">
+            <strong>Book Project Consultation</strong>
+            <span>₹11 fee · 100% adjustable</span>
+          </div>
+          <a href="#consult" className="btn btn-primary mobile-sticky-btn">
+            Book ₹11 Slot →
+          </a>
+        </div>
+      )}
+
+      {/* PROJECT DETAILS MODAL */}
+      {selectedProjectModal && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-project-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedProjectModal(null);
+          }}
+        >
+          <div className="modal-panel">
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="Close project details"
+              onClick={() => setSelectedProjectModal(null)}
+            >
+              ×
+            </button>
+            <div className="eyebrow">
+              #{String(selectedProjectModal.no).padStart(2, '0')} · {selectedProjectModal.cat}
+            </div>
+            <h3 id="modal-project-title">{selectedProjectModal.t}</h3>
+            <p className="text-muted">{selectedProjectModal.d}</p>
+
+            <div className="modal-meta-row">
+              <div>
+                <strong>Type:</strong> {selectedProjectModal.type}
+              </div>
+              <div>
+                <strong>Tech Stack:</strong> {selectedProjectModal.tech}
+              </div>
+              <div>
+                <strong>Timeline:</strong> {selectedProjectModal.duration}
+              </div>
+            </div>
+
+            <div className="modal-cols">
+              <div>
+                <h4>Key Modules</h4>
+                <ul>
+                  {selectedProjectModal.modules.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4>Included Deliverables</h4>
+                <ul>
+                  {selectedProjectModal.deliverables.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn btn-primary btn-full"
+                onClick={() => handleEnquireProject(selectedProjectModal.t)}
+              >
+                Enquire for This Project →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* LEGAL / POLICY MODAL */}
+      {policyModal && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="policy-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPolicyModal(null);
+          }}
+        >
+          <div className="modal-panel modal-panel-sm">
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="Close policy dialog"
+              onClick={() => setPolicyModal(null)}
+            >
+              ×
+            </button>
+            <h3 id="policy-modal-title">{policyContent[policyModal].title}</h3>
+            <div className="policy-body">
+              {policyContent[policyModal].paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

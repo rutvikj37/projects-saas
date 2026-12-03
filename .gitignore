@@ -1,6 +1,10 @@
+# Dependencies & build output
+node_modules/
+dist/
+
 # Secrets & runtime data (never commit)
-api/.env
 .env
+server/.env
 data/bookings.json
 
 # OS / Editor / Logs
