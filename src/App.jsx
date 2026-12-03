@@ -15,25 +15,50 @@ function trackMetaEvent(eventName, params = {}) {
       window.fbq('track', eventName, params);
     }
   } catch {
-    // Ignore pixel errors when blocked by ad blockers
+    // Ignore pixel errors when blocked by privacy extensions
+  }
+}
+
+function readTrackingParams() {
+  if (typeof window === 'undefined') return {};
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    return {
+      utm_source: sp.get('utm_source') || '',
+      utm_medium: sp.get('utm_medium') || '',
+      utm_campaign: sp.get('utm_campaign') || '',
+      utm_content: sp.get('utm_content') || '',
+      fbclid: sp.get('fbclid') || '',
+      referrer: document.referrer || ''
+    };
+  } catch {
+    return {};
   }
 }
 
 function ProjectThumb({ project }) {
+  const [srcUrl, setSrcUrl] = useState(project.image);
   const [imgFailed, setImgFailed] = useState(false);
   const numLabel = `#${String(project.no).padStart(2, '0')}`;
   const primaryTech = project.tech.split(',')[0].trim();
 
+  function handleImgError() {
+    if (project.sourceUrl && srcUrl !== project.sourceUrl) {
+      setSrcUrl(project.sourceUrl);
+    } else {
+      setImgFailed(true);
+    }
+  }
+
   return (
     <div className="project-thumb-photo">
-      {project.image && !imgFailed && (
+      {srcUrl && !imgFailed && (
         <img
-          src={project.image}
+          src={srcUrl}
           alt={project.t}
-          loading="lazy"
+          loading={project.no <= 6 ? 'eager' : 'lazy'}
           decoding="async"
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
+          onError={handleImgError}
         />
       )}
       <div className="project-thumb-overlay">
@@ -49,18 +74,14 @@ function ProjectThumb({ project }) {
 function ConsultationFlow({
   idPrefix,
   step,
-  setStep,
   form,
   setForm,
   selectedPackage,
   setSelectedPackage,
   formError,
-  onSubmitForm,
-  payError,
-  setPayError,
   payBusy,
   payBtnLabel,
-  onPay,
+  onPaySubmit,
   receipt,
   onReset,
   onOpenPrivacy,
@@ -69,76 +90,6 @@ function ConsultationFlow({
   nameInputRef
 }) {
   const fee = SITE_CONFIG.bookingFee.amountInr;
-
-  if (step === 'confirm') {
-    return (
-      <div className="consult-confirm">
-        <h3>Confirm Your ₹{fee} Consultation</h3>
-        <p className="text-muted">
-          Review your details and complete the <strong>₹{fee} booking fee</strong> via Razorpay to lock your 1-on-1 slot.
-        </p>
-
-        <div className="summary-box">
-          <div className="summary-row">
-            <span>Name</span>
-            <span>{form.name}</span>
-          </div>
-          <div className="summary-row">
-            <span>WhatsApp</span>
-            <span>{form.phone}</span>
-          </div>
-          <div className="summary-row">
-            <span>Course</span>
-            <span>{form.course}</span>
-          </div>
-          <div className="summary-row">
-            <span>Project</span>
-            <span>{form.project}</span>
-          </div>
-          <div className="summary-row">
-            <span>Budget</span>
-            <span>{form.budget}</span>
-          </div>
-          {selectedPackage && (
-            <div className="summary-row">
-              <span>Package</span>
-              <span>{selectedPackage}</span>
-            </div>
-          )}
-          <div className="summary-total">
-            <span>Consultation Booking Fee</span>
-            <span>₹{fee}</span>
-          </div>
-        </div>
-
-        <p className="policy-callout">{SITE_CONFIG.bookingFee.policySummary}</p>
-
-        {payError && (
-          <div className="alert-error" role="alert" aria-live="polite">
-            {payError}
-          </div>
-        )}
-
-        <button type="button" className="btn btn-primary btn-full" disabled={payBusy} onClick={onPay}>
-          {payBtnLabel}
-        </button>
-
-        <div className="confirm-footer">
-          <button
-            type="button"
-            className="link-btn"
-            onClick={() => {
-              setPayError('');
-              setStep('form');
-            }}
-          >
-            ← Edit details
-          </button>
-          <span className="razorpay-trust">Secure payment via Razorpay · UPI · Cards · NetBanking</span>
-        </div>
-      </div>
-    );
-  }
 
   if (step === 'done') {
     return (
@@ -168,7 +119,7 @@ function ConsultationFlow({
           {waDigits && (
             <a
               href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
-                `Hi! I just booked a consultation (Inquiry ID: ${receipt?.inquiry_id}, Payment ID: ${receipt?.payment_id}) for ${form.project}.`
+                `Hi! I just booked a consultation (Inquiry ID: ${receipt?.inquiry_id}, Payment ID: ${receipt?.payment_id}) for ${form.project || 'a Final Year Project'}.`
               )}`}
               className="btn btn-whatsapp"
               target="_blank"
@@ -186,7 +137,7 @@ function ConsultationFlow({
   }
 
   return (
-    <form className="consult-form" onSubmit={onSubmitForm} noValidate>
+    <form className="consult-form" onSubmit={onPaySubmit} noValidate>
       {selectedPackage && (
         <div className="selected-pkg-banner">
           <span>
@@ -199,7 +150,7 @@ function ConsultationFlow({
       )}
 
       <div>
-        <label htmlFor={`${idPrefix}-name`}>Full Name</label>
+        <label htmlFor={`${idPrefix}-name`}>Full Name *</label>
         <input
           ref={nameInputRef}
           id={`${idPrefix}-name`}
@@ -213,7 +164,7 @@ function ConsultationFlow({
       </div>
 
       <div>
-        <label htmlFor={`${idPrefix}-phone`}>WhatsApp / Mobile Number</label>
+        <label htmlFor={`${idPrefix}-phone`}>WhatsApp / Mobile Number *</label>
         <input
           id={`${idPrefix}-phone`}
           type="tel"
@@ -227,7 +178,7 @@ function ConsultationFlow({
 
       <div className="form-row-2">
         <div>
-          <label htmlFor={`${idPrefix}-course`}>Course</label>
+          <label htmlFor={`${idPrefix}-course`}>Course *</label>
           <select
             id={`${idPrefix}-course`}
             value={form.course}
@@ -243,14 +194,13 @@ function ConsultationFlow({
           </select>
         </div>
         <div>
-          <label htmlFor={`${idPrefix}-budget`}>Budget Range</label>
+          <label htmlFor={`${idPrefix}-budget`}>Budget Range (Optional)</label>
           <select
             id={`${idPrefix}-budget`}
             value={form.budget}
             onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))}
-            required
           >
-            <option value="">Select budget</option>
+            <option value="">Not Decided Yet</option>
             {CATALOG_DATA.budgets.map((b) => (
               <option key={b} value={b}>
                 {b}
@@ -261,20 +211,18 @@ function ConsultationFlow({
       </div>
 
       <div>
-        <label htmlFor={`${idPrefix}-project`}>Project Interested In</label>
+        <label htmlFor={`${idPrefix}-project`}>Project Interested In (Optional)</label>
         <select
           id={`${idPrefix}-project`}
           value={form.project}
           onChange={(e) => setForm((f) => ({ ...f, project: e.target.value }))}
-          required
         >
-          <option value="">Select a project</option>
+          <option value="">Not sure yet – help me choose</option>
           {CATALOG_DATA.projects.map((p) => (
             <option key={p.id} value={p.t}>
               #{String(p.no).padStart(2, '0')} – {p.t} ({p.type})
             </option>
           ))}
-          <option value="Not sure yet – help me choose">Not sure yet – help me choose</option>
         </select>
       </div>
 
@@ -284,11 +232,11 @@ function ConsultationFlow({
         </div>
       )}
 
-      <button type="submit" className="btn btn-primary btn-full">
-        Continue &amp; Pay ₹{fee} →
+      <button type="submit" className="btn btn-primary btn-full" disabled={payBusy}>
+        {payBusy ? payBtnLabel : `Pay ₹${fee} & Book Consultation →`}
       </button>
       <p className="form-note">
-        ₹{fee} booking fee is 100% adjustable against your package. We never share your number.{' '}
+        Secure payment via Razorpay (UPI · Cards) · ₹{fee} is 100% adjustable in your package.{' '}
         <button type="button" className="inline-link-btn" onClick={onOpenPrivacy}>
           Privacy Policy
         </button>
@@ -310,6 +258,8 @@ export default function App() {
   const [cat, setCat] = useState('All');
   const [techFilter, setTechFilter] = useState('');
   const [search, setSearch] = useState('');
+  const [isMobile, setIsMobile] = useState(false);
+  const [showAllMobile, setShowAllMobile] = useState(false);
 
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [showMobileSticky, setShowMobileSticky] = useState(false);
@@ -319,7 +269,7 @@ export default function App() {
   const [consultModalOpen, setConsultModalOpen] = useState(false);
 
   const [selectedPackage, setSelectedPackage] = useState('');
-  const [step, setStep] = useState('form'); // form | confirm | done
+  const [step, setStep] = useState('form'); // form | done
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -328,9 +278,8 @@ export default function App() {
     project: ''
   });
   const [formError, setFormError] = useState('');
-  const [payError, setPayError] = useState('');
   const [payBusy, setPayBusy] = useState(false);
-  const [payBtnLabel, setPayBtnLabel] = useState('Pay ₹11 & Book Consultation');
+  const [payBtnLabel, setPayBtnLabel] = useState('Pay ₹11 & Book Consultation →');
   const [receipt, setReceipt] = useState(null);
 
   const videoRef = useRef(null);
@@ -339,6 +288,8 @@ export default function App() {
   const modalNameInputRef = useRef(null);
   const inlineNameInputRef = useRef(null);
   const storiesTrackRef = useRef(null);
+  const trackingRef = useRef({});
+  const activeVideoOrModalRef = useRef(false);
 
   const brand = SITE_CONFIG.brandName;
   const fee = SITE_CONFIG.bookingFee.amountInr;
@@ -348,7 +299,28 @@ export default function App() {
     []
   );
 
-  // Auto-open ₹11 popup immediately via ?book=1/#book, or once per session after 3.5s on the page
+  useEffect(() => {
+    activeVideoOrModalRef.current = Boolean(
+      soundEnabled || selectedProjectModal || policyModal || consultModalOpen
+    );
+  }, [soundEnabled, selectedProjectModal, policyModal, consultModalOpen]);
+
+  // Capture UTM / Meta fbclid attribution on mount
+  useEffect(() => {
+    trackingRef.current = readTrackingParams();
+  }, []);
+
+  // Track mobile viewport for compact 30-project toggle
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
+  // Auto-open ₹11 popup immediately via ?book=1/#book, or once per session after 4s unless watching video / in #consult
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -359,9 +331,10 @@ export default function App() {
     try {
       if (sessionStorage.getItem('tx_consult_popup_seen')) return;
     } catch {
-      // Ignore storage errors in private mode
+      // Ignore private browsing storage errors
     }
     const timer = setTimeout(() => {
+      if (activeVideoOrModalRef.current) return;
       const consultEl = consultRef.current;
       const inConsultView =
         consultEl && consultEl.getBoundingClientRect().top < window.innerHeight * 0.85;
@@ -371,15 +344,10 @@ export default function App() {
           try {
             sessionStorage.setItem('tx_consult_popup_seen', '1');
           } catch {}
-          trackMetaEvent('InitiateCheckout', {
-            value: fee,
-            currency: 'INR',
-            content_name: 'Auto Consultation Popup'
-          });
           return true;
         });
       }
-    }, 3500);
+    }, 4000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -422,9 +390,12 @@ export default function App() {
     });
   }, [cat, techFilter, search]);
 
+  const shouldClampMobile = isMobile && cat === 'All' && !search.trim() && !techFilter && !showAllMobile;
+  const visibleProjects = shouldClampMobile ? filteredProjects.slice(0, 6) : filteredProjects;
+
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !payBusy) {
         setSelectedProjectModal(null);
         setPolicyModal(null);
         setConsultModalOpen(false);
@@ -432,7 +403,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [payBusy]);
 
   useEffect(() => {
     const anyModal = Boolean(selectedProjectModal || policyModal || consultModalOpen);
@@ -489,7 +460,6 @@ export default function App() {
     setNavOpen(false);
     setSelectedProjectModal(null);
     setFormError('');
-    setPayError('');
     if (step === 'done') setStep('form');
     setConsultModalOpen(true);
     trackMetaEvent('InitiateCheckout', {
@@ -508,34 +478,6 @@ export default function App() {
     });
   }
 
-  function handleContinueForm(e) {
-    e.preventDefault();
-    const name = form.name.trim();
-    const digits = form.phone.trim().replace(/\D/g, '');
-    if (name.length < 2) {
-      setFormError('Please enter your full name (at least 2 characters).');
-      return;
-    }
-    if (!(digits.length === 10 || (digits.length === 12 && digits.startsWith('91')))) {
-      setFormError('Please enter a valid 10-digit WhatsApp / mobile number.');
-      return;
-    }
-    if (!form.course) {
-      setFormError('Please select your course.');
-      return;
-    }
-    if (!form.budget) {
-      setFormError('Please select your budget range.');
-      return;
-    }
-    if (!form.project) {
-      setFormError('Please select the project you are interested in.');
-      return;
-    }
-    setFormError('');
-    setStep('confirm');
-  }
-
   function ensureRazorpayLoaded() {
     if (typeof window.Razorpay === 'function') return Promise.resolve(true);
     return new Promise((resolve) => {
@@ -548,32 +490,60 @@ export default function App() {
     });
   }
 
-  async function handleRazorpayPay() {
-    setPayError('');
-    setPayBusy(true);
-    setPayBtnLabel('Loading Razorpay...');
+  async function handleOneStepPaySubmit(e) {
+    e.preventDefault();
+    const name = form.name.trim();
+    const phone = form.phone.trim();
+    const digits = phone.replace(/\D/g, '');
 
-    const sdkReady = await ensureRazorpayLoaded();
-    if (!sdkReady) {
-      setPayError('Razorpay Checkout script could not load. Please check your internet connection and reload.');
-      setPayBusy(false);
-      setPayBtnLabel(`Pay ₹${fee} & Book Consultation`);
+    if (name.length < 2) {
+      setFormError('Please enter your full name (at least 2 characters).');
+      return;
+    }
+    if (!(digits.length === 10 || (digits.length === 12 && digits.startsWith('91')))) {
+      setFormError('Please enter a valid 10-digit WhatsApp / mobile number.');
+      return;
+    }
+    if (!form.course) {
+      setFormError('Please select your course.');
       return;
     }
 
-    setPayBtnLabel('Creating payment order...');
+    setFormError('');
+    setPayBusy(true);
+    setPayBtnLabel('Loading Razorpay...');
+
+    trackMetaEvent('InitiateCheckout', {
+      value: fee,
+      currency: 'INR',
+      content_name: form.project || selectedPackage || 'Consultation'
+    });
+
+    const sdkReady = await ensureRazorpayLoaded();
+    if (!sdkReady) {
+      setFormError('Razorpay Checkout script could not load. Please check your internet connection and try again.');
+      setPayBusy(false);
+      setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
+      return;
+    }
+
+    setPayBtnLabel('Creating ₹11 order...');
 
     try {
+      const chosenProject = form.project || 'Not sure yet – help me choose';
+      const chosenBudget = form.budget || 'Not Decided Yet';
+
       const orderRes = await fetch('/api/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: form.name.trim(),
-          phone: form.phone.trim(),
+          name,
+          phone,
           course: form.course,
-          budget: form.budget,
-          project: form.project,
-          selected_package: selectedPackage
+          budget: chosenBudget,
+          project: chosenProject,
+          selected_package: selectedPackage,
+          tracking: trackingRef.current
         })
       });
       const orderData = await orderRes.json().catch(() => ({}));
@@ -586,28 +556,28 @@ export default function App() {
         amount: orderData.amount,
         currency: orderData.currency || 'INR',
         name: brand,
-        description: `Final Year Project Consultation Booking Fee (₹${fee})`,
+        description: `Consultation Booking Fee (₹${fee})`,
         order_id: orderData.order_id,
         prefill: {
-          name: form.name.trim(),
-          contact: form.phone.trim()
+          name,
+          contact: phone
         },
         notes: {
           inquiry_id: orderData.inquiry_id,
           course: form.course,
-          project: form.project,
-          budget: form.budget,
+          project: chosenProject,
+          budget: chosenBudget,
           package: selectedPackage || 'Not specified'
         },
         theme: { color: '#2F5BFF' },
         modal: {
           ondismiss: () => {
             setPayBusy(false);
-            setPayBtnLabel(`Pay ₹${fee} & Book Consultation`);
+            setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
           }
         },
         handler: async (response) => {
-          setPayBtnLabel('Verifying payment...');
+          setPayBtnLabel('Confirming booking...');
           try {
             const verifyRes = await fetch('/api/verify-payment', {
               method: 'POST',
@@ -625,32 +595,32 @@ export default function App() {
             }
             setReceipt(verifyData);
             setPayBusy(false);
-            setPayBtnLabel(`Pay ₹${fee} & Book Consultation`);
+            setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
             setStep('done');
             trackMetaEvent('Purchase', {
               value: fee,
               currency: 'INR',
-              content_name: form.project
+              content_name: chosenProject
             });
           } catch (verifyErr) {
-            setPayError(verifyErr.message);
+            setFormError(verifyErr.message);
             setPayBusy(false);
-            setPayBtnLabel(`Pay ₹${fee} & Book Consultation`);
+            setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
           }
         }
       };
 
       const rzp = new window.Razorpay(options);
       rzp.on('payment.failed', (resp) => {
-        setPayError(resp?.error?.description || 'Payment failed or was cancelled.');
+        setFormError(resp?.error?.description || 'Payment failed or was cancelled.');
         setPayBusy(false);
-        setPayBtnLabel(`Pay ₹${fee} & Book Consultation`);
+        setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
       });
       rzp.open();
     } catch (err) {
-      setPayError(err.message);
+      setFormError(err.message);
       setPayBusy(false);
-      setPayBtnLabel(`Pay ₹${fee} & Book Consultation`);
+      setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
     }
   }
 
@@ -658,12 +628,10 @@ export default function App() {
     setForm({ name: '', phone: '', course: '', budget: '', project: '' });
     setSelectedPackage('');
     setReceipt(null);
-    setPayError('');
     setFormError('');
     setStep('form');
   }
 
-  const stepIndex = step === 'form' ? 0 : step === 'confirm' ? 1 : 2;
   const whatsappFabHref = waDigits
     ? `https://wa.me/${waDigits}?text=${encodeURIComponent(SITE_CONFIG.contact.whatsappDefaultMessage)}`
     : '#consult';
@@ -694,18 +662,14 @@ export default function App() {
 
   const sharedConsultProps = {
     step,
-    setStep,
     form,
     setForm,
     selectedPackage,
     setSelectedPackage,
     formError,
-    onSubmitForm: handleContinueForm,
-    payError,
-    setPayError,
     payBusy,
     payBtnLabel,
-    onPay: handleRazorpayPay,
+    onPaySubmit: handleOneStepPaySubmit,
     receipt,
     onReset: handleResetBooking,
     onOpenPrivacy: () => setPolicyModal('privacy'),
@@ -962,6 +926,16 @@ export default function App() {
                 </article>
               ))}
             </div>
+            <div className="deliverables-strip">
+              <strong>Included Academic &amp; Viva Submission Pack:</strong>
+              <div className="deliverables-pills">
+                <span>Synopsis PDF</span>
+                <span>ER &amp; DFD Diagrams</span>
+                <span>Formatted Project Report</span>
+                <span>18-Slide Viva PPT</span>
+                <span>Laptop Setup Guide</span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1042,7 +1016,7 @@ export default function App() {
           <div className="catalog-meta-row">
             <div className="catalog-meta">
               {filteredProjects.length
-                ? `Showing ${filteredProjects.length} of ${CATALOG_DATA.projects.length} projects`
+                ? `Showing ${visibleProjects.length} of ${filteredProjects.length} matching projects`
                 : 'No projects match that filter. Try clearing the search or technology filter.'}
             </div>
             <div className="catalog-quick-links">
@@ -1054,7 +1028,7 @@ export default function App() {
           </div>
 
           <div className="grid-3 projects-grid">
-            {filteredProjects.map((p) => {
+            {visibleProjects.map((p) => {
               const numLabel = `#${String(p.no).padStart(2, '0')}`;
               return (
                 <article className="project-card" key={p.id}>
@@ -1092,6 +1066,18 @@ export default function App() {
               );
             })}
           </div>
+
+          {isMobile && cat === 'All' && !search.trim() && !techFilter && filteredProjects.length > 6 && (
+            <div className="catalog-mobile-toggle">
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setShowAllMobile((v) => !v)}
+              >
+                {showAllMobile ? 'Show Top 6 Projects' : `View All ${filteredProjects.length} Projects →`}
+              </button>
+            </div>
+          )}
 
           {/* RECOMMENDED TECHNOLOGY COVERAGE */}
           <div className="tech-coverage-block">
@@ -1171,17 +1157,17 @@ export default function App() {
               <div className="eyebrow">TALK TO US</div>
               <h2>Book Your Project Consultation</h2>
               <p className="text-muted">
-                Share your project requirements and reserve a 1-on-1 slot with our consultant for just ₹{fee}. We&apos;ll walk
-                you through demos, packages, and training options.
+                Share your details and reserve a 1-on-1 slot with our developer consultant for ₹{fee}. We&apos;ll walk you
+                through live demos, packages, and training options.
               </p>
 
               <div className="steps-list">
                 {[
-                  { n: 1, t: 'Share your details' },
-                  { n: 2, t: `Confirm & pay ₹${fee} booking fee` },
-                  { n: 3, t: 'Talk to our project consultant' }
+                  { n: 1, t: 'Enter your name, WhatsApp & course' },
+                  { n: 2, t: `Pay ₹${fee} securely via Razorpay` },
+                  { n: 3, t: 'Get instant WhatsApp demo & roadmap' }
                 ].map((s, i) => (
-                  <div className={`step-row ${stepIndex >= i ? 'active' : ''}`} key={s.n}>
+                  <div className={`step-row ${step === 'done' || i === 0 ? 'active' : ''}`} key={s.n}>
                     <span className="step-num">{s.n}</span>
                     <span className="step-title">{s.t}</span>
                   </div>
@@ -1375,12 +1361,7 @@ export default function App() {
               ×
             </button>
             {selectedProjectModal.image && (
-              <img
-                className="modal-hero-img"
-                src={selectedProjectModal.image}
-                alt={selectedProjectModal.t}
-                referrerPolicy="no-referrer"
-              />
+              <img className="modal-hero-img" src={selectedProjectModal.image} alt={selectedProjectModal.t} />
             )}
             <div className="eyebrow">
               #{String(selectedProjectModal.no).padStart(2, '0')} · {selectedProjectModal.cat}

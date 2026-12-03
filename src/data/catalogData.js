@@ -80,7 +80,8 @@ export const CATALOG_DATA = {
   projects: [
     {
       no: 1, id: 'lms', cat: 'Business Software & CRM', type: 'Web',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/42H3JH8QI5.jpg',
+      image: '/assets/projects/lms.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/42H3JH8QI5.jpg',
       t: 'Learning Management System (LMS)',
       d: 'Manage students, instructors, courses, assignments, online exams, and attendance in one portal.',
       tech: 'React.js, Node.js, MongoDB', duration: '3–5 days with training',
@@ -89,7 +90,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 2, id: 'course-selling', cat: 'Business Software & CRM', type: 'Web',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/9EFFLCVS23.jpg',
+      image: '/assets/projects/course-selling.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/9EFFLCVS23.jpg',
       t: 'Online Course Selling Platform',
       d: 'Sell recorded or live courses with cart, Razorpay checkout, coupons, and student video player.',
       tech: 'Next.js, Node.js, PostgreSQL', duration: '3–5 days with training',
@@ -98,7 +100,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 3, id: 'visa-crm', cat: 'Business Software & CRM', type: 'Web',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/6KKR2X9MGV.jpg',
+      image: '/assets/projects/visa-crm.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/6KKR2X9MGV.jpg',
       t: 'Visa & Immigration Management CRM',
       d: 'Track visa applicants, country checklists, document verification, and embassy stage timelines.',
       tech: 'React.js, Node.js, PostgreSQL', duration: '3–5 days with training',
@@ -107,7 +110,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 4, id: 'real-estate-crm', cat: 'Business Software & CRM', type: 'Web',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/UIU7D31EDY.jpg',
+      image: '/assets/projects/real-estate-crm.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/UIU7D31EDY.jpg',
       t: 'Real Estate CRM & Property Management',
       d: 'Manage property listings, site visits, buyer leads, broker commissions, and booking ledgers.',
       tech: 'React.js, Node.js, MySQL', duration: '3–5 days with training',
@@ -116,7 +120,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 5, id: 'lead-to-deal-crm', cat: 'Business Software & CRM', type: 'Web',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/9699Y6WKLD.jpg',
+      image: '/assets/projects/lead-to-deal-crm.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/9699Y6WKLD.jpg',
       t: 'Lead-to-Deal Sales Management System',
       d: 'Capture leads, track Kanban deal stages, generate quotations, and monitor sales team targets.',
       tech: 'React.js, Node.js, MongoDB', duration: '3–5 days with training',
@@ -125,7 +130,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 6, id: 'travel-agency-crm', cat: 'Business Software & CRM', type: 'Web',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/5QRJ3CKJDI.jpg',
+      image: '/assets/projects/travel-agency-crm.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/I54H0TYV9C.jpg',
       t: 'Travel Agency Management CRM',
       d: 'Build tour packages, handle customer bookings, itineraries, vendor payments, and invoices.',
       tech: 'PHP, MySQL', duration: '2–4 days with training',
@@ -134,7 +140,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 7, id: 'restaurant-pos', cat: 'Business Software & CRM', type: 'Web',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/TUIRU743JZ.jpg',
+      image: '/assets/projects/restaurant-pos.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/0HCMIT272C.jpg',
       t: 'Food Ordering & Restaurant Management System',
       d: 'Handle digital QR menus, dine-in table orders, kitchen KOT queue, and billing reports.',
       tech: 'PHP, MySQL', duration: '2–4 days with training',
@@ -143,7 +150,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 8, id: 'manufacturing-erp', cat: 'Business Software & CRM', type: 'Web',
-      image: 'https://images.rawpixel.com/image_1300/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZmw0Nzk3MTExMTMyLWltYWdlLWt1NTZ4aGY5LmpwZw.jpg',
+      image: '/assets/projects/manufacturing-erp.jpg',
+      sourceUrl: 'https://images.rawpixel.com/image_1300/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZmw0Nzk3MTExMTMyLWltYWdlLWt1NTZ4aGY5LmpwZw.jpg',
       t: 'Manufacturing ERP Management System',
       d: 'Coordinate Bill of Materials (BOM), raw material stock, production batches, and dispatch.',
       tech: 'React.js, Node.js, PostgreSQL', duration: '4–6 days with training',
@@ -152,7 +160,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 9, id: 'hr-payroll', cat: 'Business Software & CRM', type: 'Web',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/JBW2PXDOL6.jpg',
+      image: '/assets/projects/hr-payroll.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/JBW2PXDOL6.jpg',
       t: 'HR & Payroll Management System',
       d: 'Automate employee records, attendance logs, leave approvals, and monthly salary slips.',
       tech: 'PHP, MySQL', duration: '2–4 days with training',
@@ -161,7 +170,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 10, id: 'inventory-stock', cat: 'Business Software & CRM', type: 'Web',
-      image: 'https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL3B4ODkwMDEzLWltYWdlLWt3dnV1bnMxLmpwZw.jpg',
+      image: '/assets/projects/inventory-stock.jpg',
+      sourceUrl: 'https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL3B4ODkwMDEzLWltYWdlLWt3dnV1bnMxLmpwZw.jpg',
       t: 'Inventory & Stock Management Software',
       d: 'Monitor multi-warehouse stock, low-stock alerts, purchase orders, and barcode billing.',
       tech: 'PHP, MySQL', duration: '2–4 days with training',
@@ -170,7 +180,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 11, id: 'ecommerce-shopping', cat: 'Web & Mobile Apps', type: 'Web + App',
-      image: 'https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHgxMTYxMzIzLWltYWdlLWt3eXIxa3hmLmpwZw.jpg',
+      image: '/assets/projects/ecommerce-shopping.jpg',
+      sourceUrl: 'https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHgxMTYxMzIzLWltYWdlLWt3eXIxa3hmLmpwZw.jpg',
       t: 'E-commerce Shopping Platform',
       d: 'Full-featured online store across web and mobile with search filters, cart, checkout, and tracking.',
       tech: 'Next.js, React Native, Node.js', duration: '4–6 days with training',
@@ -179,7 +190,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 12, id: 'multi-vendor-marketplace', cat: 'Web & Mobile Apps', type: 'Web',
-      image: 'https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxODQ0MzQyLXdpa2ltZWRpYS1pbWFnZS1rb3dwbGpqeS5qcGc.jpg',
+      image: '/assets/projects/multi-vendor-marketplace.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/YK0P22J6D7.jpg',
       t: 'Multi-Vendor Marketplace',
       d: 'Enable independent sellers to register, list products, manage inventory, and track payouts.',
       tech: 'Next.js, Node.js, PostgreSQL', duration: '4–6 days with training',
@@ -188,7 +200,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 13, id: 'food-delivery-app', cat: 'Web & Mobile Apps', type: 'App',
-      image: 'https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L2pvYjczMC0xNDgtdi5qcGc.jpg',
+      image: '/assets/projects/food-delivery-app.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/AWEH8SQCHN.jpg',
       t: 'Food Delivery Mobile Application',
       d: 'Browse nearby restaurants, customize dishes, apply coupons, and track live order delivery.',
       tech: 'Flutter, Node.js / Firebase', duration: '4–6 days with training',
@@ -197,7 +210,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 14, id: 'grocery-delivery-app', cat: 'Web & Mobile Apps', type: 'App',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/975FOJMNYA.jpg',
+      image: '/assets/projects/grocery-delivery-app.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/975FOJMNYA.jpg',
       t: 'Grocery Delivery Application',
       d: 'Fast grocery ordering app with category aisles, scheduled delivery slots, and wallet credits.',
       tech: 'Flutter, Node.js, MongoDB', duration: '4–6 days with training',
@@ -206,7 +220,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 15, id: 'hotel-booking', cat: 'Web & Mobile Apps', type: 'Web + App',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/DGBAEIS339.jpg',
+      image: '/assets/projects/hotel-booking.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/DGBAEIS339.jpg',
       t: 'Hotel Booking & Reservation Platform',
       d: 'Search hotels by city and dates, compare room types, reserve rooms, and manage check-ins.',
       tech: 'React.js, React Native, Node.js', duration: '4–6 days with training',
@@ -215,7 +230,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 16, id: 'job-portal', cat: 'Web & Mobile Apps', type: 'Web',
-      image: 'https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTExL2ZsNTIwMTMyNjU1MjQtaW1hZ2UuanBn.jpg',
+      image: '/assets/projects/job-portal.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/LSEX2DCZE4.jpg',
       t: 'Online Job Portal & Recruitment Platform',
       d: 'Connect job seekers and recruiters with resume uploads, skill filters, and application tracking.',
       tech: 'PHP, MySQL', duration: '2–4 days with training',
@@ -224,7 +240,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 17, id: 'hospital-management', cat: 'Web & Mobile Apps', type: 'Web + App',
-      image: 'https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvc3YxMjkwODUtaW1hZ2Uta3d2dWozcHQuanBn.jpg',
+      image: '/assets/projects/hospital-management.jpg',
+      sourceUrl: 'https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvc3YxMjkwODUtaW1hZ2Uta3d2dWozcHQuanBn.jpg',
       t: 'Doctor Appointment & Hospital Management System',
       d: 'Book doctor appointments from mobile or web, manage OPD/IPD records, prescriptions, and billing.',
       tech: 'React.js, Java (Android), MySQL', duration: '4–6 days with training',
@@ -233,7 +250,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 18, id: 'vehicle-rental-app', cat: 'Web & Mobile Apps', type: 'App',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/B5SGRP8EU7.jpg',
+      image: '/assets/projects/vehicle-rental-app.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/B5SGRP8EU7.jpg',
       t: 'Vehicle Rental & Booking Application',
       d: 'Rent bikes or cars by hour/day with license upload, availability calendar, and trip billing.',
       tech: 'Flutter / Java (Android), Node.js', duration: '4–5 days with training',
@@ -242,7 +260,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 19, id: 'event-ticketing', cat: 'Web & Mobile Apps', type: 'Web',
-      image: 'https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxMzkyMi1pbWFnZS1rd3lzZmc2OS5qcGc.jpg',
+      image: '/assets/projects/event-ticketing.jpg',
+      sourceUrl: 'https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxMzkyMi1pbWFnZS1rd3lzZmc2OS5qcGc.jpg',
       t: 'Event Management & Ticket Booking Platform',
       d: 'Publish events, sell tiered passes, generate QR e-tickets, and verify entry at the venue.',
       tech: 'Next.js, Node.js, PostgreSQL', duration: '3–5 days with training',
@@ -251,7 +270,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 20, id: 'online-exam', cat: 'Web & Mobile Apps', type: 'Web',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/4TDHSPIMJ6.jpg',
+      image: '/assets/projects/online-exam.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/4TDHSPIMJ6.jpg',
       t: 'Online Examination & Assessment System',
       d: 'Conduct timed MCQ/descriptive tests with question banks, auto-scoring, and result certificates.',
       tech: 'PHP, MySQL, JavaScript', duration: '2–4 days with training',
@@ -260,7 +280,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 21, id: 'ai-resume-screening', cat: 'AI & Machine Learning', type: 'AI',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/N7FUTW0RY5.jpg',
+      image: '/assets/projects/ai-resume-screening.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/N7FUTW0RY5.jpg',
       t: 'AI Resume Screening & Candidate Ranking',
       d: 'Parse PDF/DOCX resumes automatically, extract skills, and rank candidates against job descriptions.',
       tech: 'Python, Django/Flask, NLP', duration: '3–5 days with training',
@@ -269,7 +290,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 22, id: 'ai-support-chatbot', cat: 'AI & Machine Learning', type: 'AI',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/XX6Z6PRZRM.jpg',
+      image: '/assets/projects/ai-support-chatbot.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/XX6Z6PRZRM.jpg',
       t: 'AI Customer Support Chatbot',
       d: 'Conversational AI assistant trained on FAQs and product docs with ticket escalation fallback.',
       tech: 'Python, Flask, React.js', duration: '3–5 days with training',
@@ -278,7 +300,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 23, id: 'ai-document-analyzer', cat: 'AI & Machine Learning', type: 'AI',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/AB4F938C85.jpg',
+      image: '/assets/projects/ai-document-analyzer.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/AB4F938C85.jpg',
       t: 'AI Document Analyzer & Summarizer',
       d: 'Upload lengthy PDFs or reports to extract key entities, bullet summaries, and Q&A insights.',
       tech: 'Python, Django/Flask, NLP', duration: '3–5 days with training',
@@ -287,7 +310,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 24, id: 'ai-student-performance', cat: 'AI & Machine Learning', type: 'AI/ML',
-      image: 'https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L2xvYzIwMTY4MjMxNzQtaW1hZ2UuanBn.jpg',
+      image: '/assets/projects/ai-student-performance.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/3PQLBTZQPC.jpg',
       t: 'AI-Based Student Performance Prediction',
       d: 'Predict semester grades and dropout risk from attendance, internal marks, and study metrics.',
       tech: 'Python, ML (scikit-learn), Flask', duration: '3–4 days with training',
@@ -296,7 +320,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 25, id: 'ai-product-recommendation', cat: 'AI & Machine Learning', type: 'AI/ML',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/FYBWKNX0L2.jpg',
+      image: '/assets/projects/ai-product-recommendation.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/FYBWKNX0L2.jpg',
       t: 'AI Product Recommendation System',
       d: 'Deliver personalized shopping suggestions using collaborative and content-based filtering.',
       tech: 'Python, ML, Django/Flask', duration: '3–5 days with training',
@@ -305,7 +330,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 26, id: 'ai-sales-forecasting', cat: 'AI & Machine Learning', type: 'AI/ML',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/G3YOGRBLF3.jpg',
+      image: '/assets/projects/ai-sales-forecasting.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/G3YOGRBLF3.jpg',
       t: 'AI Sales Forecasting & Prediction System',
       d: 'Forecast monthly product demand and revenue trends from historical sales and seasonality.',
       tech: 'Python, ML, Django/Flask', duration: '3–5 days with training',
@@ -314,7 +340,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 27, id: 'face-recognition-attendance', cat: 'AI & Machine Learning', type: 'AI',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/FSPLFPQBCZ.jpg',
+      image: '/assets/projects/face-recognition-attendance.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/FSPLFPQBCZ.jpg',
       t: 'Face Recognition Attendance System',
       d: 'Capture faces from live webcam feeds and log verified student/staff attendance automatically.',
       tech: 'Python, OpenCV, Flask', duration: '3–5 days with training',
@@ -323,7 +350,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 28, id: 'ai-fake-news', cat: 'AI & Machine Learning', type: 'AI/ML',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/TBGNSSQV6B.jpg',
+      image: '/assets/projects/ai-fake-news.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/TBGNSSQV6B.jpg',
       t: 'AI-Based Fake News Detection System',
       d: 'Analyze news headlines and article bodies with NLP to flag misinformation with confidence scores.',
       tech: 'Python, ML, NLP, Flask', duration: '3–4 days with training',
@@ -332,7 +360,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 29, id: 'ai-image-recognition', cat: 'AI & Machine Learning', type: 'AI/ML',
-      image: 'https://cdn.stocksnap.io/img-thumbs/960w/W7RWLHPKX4.jpg',
+      image: '/assets/projects/ai-image-recognition.jpg',
+      sourceUrl: 'https://cdn.stocksnap.io/img-thumbs/960w/W7RWLHPKX4.jpg',
       t: 'AI Image Recognition & Classification System',
       d: 'Classify uploaded images into custom categories using deep learning CNN transfer learning.',
       tech: 'Python, ML (TensorFlow/CNN), Flask', duration: '3–5 days with training',
@@ -341,7 +370,8 @@ export const CATALOG_DATA = {
     },
     {
       no: 30, id: 'ai-voice-assistant', cat: 'AI & Machine Learning', type: 'AI',
-      image: 'https://upload.wikimedia.org/wikipedia/commons/c/cc/Alexa_Amazon_Echo_Dot_3rd_Gen_Smart_Speaker_-_Sandstone_Fabric_%28Creative_Commons%29_%2851049189591%29.jpg',
+      image: '/assets/projects/ai-voice-assistant.jpg',
+      sourceUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/cc/Alexa_Amazon_Echo_Dot_3rd_Gen_Smart_Speaker_-_Sandstone_Fabric_%28Creative_Commons%29_%2851049189591%29.jpg',
       t: 'AI Voice Assistant & Task Automation System',
       d: 'Execute desktop/web commands, reminders, email triggers, and info lookups via voice input.',
       tech: 'Python, SpeechRecognition, Flask', duration: '3–5 days with training',

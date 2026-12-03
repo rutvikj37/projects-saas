@@ -90,6 +90,66 @@ function writeBookings(records) {
   fs.writeFileSync(BOOKINGS_FILE, JSON.stringify(records, null, 2));
 }
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+async function notifyBookingPaid(record) {
+  const digits = String(record.phone || '').replace(/\D+/g, '');
+  const waNum = digits.length === 10 ? `91${digits}` : digits;
+  const waLink = waNum ? `https://wa.me/${waNum}` : '';
+
+  // Optional Resend email alert
+  const resendKey = process.env.RESEND_API_KEY || '';
+  const alertTo = process.env.BOOKING_ALERT_EMAIL || 'support@techxsolutions.io';
+  const alertFrom = process.env.RESEND_FROM || 'Techxsolutions Bookings <onboarding@resend.dev>';
+
+  if (resendKey && alertTo) {
+    const utmSummary = record.tracking?.utm_campaign || record.tracking?.utm_source || 'Direct';
+    const html = `
+      <h2>New ₹11 Project Consultation Booking Paid</h2>
+      <p><strong>Inquiry ID:</strong> ${escapeHtml(record.inquiry_id)}<br/>
+      <strong>Payment ID:</strong> ${escapeHtml(record.payment_id)}</p>
+      <table cellpadding="6" cellspacing="0" border="1" style="border-collapse:collapse;font-family:sans-serif">
+        <tr><td><b>Student Name</b></td><td>${escapeHtml(record.name)}</td></tr>
+        <tr><td><b>WhatsApp / Mobile</b></td><td>${escapeHtml(record.phone)} ${waLink ? `(<a href="${waLink}">Open WhatsApp</a>)` : ''}</td></tr>
+        <tr><td><b>Course</b></td><td>${escapeHtml(record.course)}</td></tr>
+        <tr><td><b>Project</b></td><td>${escapeHtml(record.project)}</td></tr>
+        <tr><td><b>Budget</b></td><td>${escapeHtml(record.budget)}</td></tr>
+        <tr><td><b>Package</b></td><td>${escapeHtml(record.selected_package || 'Not specified')}</td></tr>
+        <tr><td><b>Source / UTM</b></td><td>${escapeHtml(utmSummary)}</td></tr>
+      </table>
+    `;
+    fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: alertFrom,
+        to: [alertTo],
+        subject: `New ₹11 Consultation: ${record.name} (${record.course})`,
+        html
+      })
+    }).catch((err) => console.error('Resend alert error:', err.message));
+  }
+
+  // Optional webhook notification (n8n / Zapier / Slack / WhatsApp bot)
+  const webhookUrl = process.env.BOOKING_WEBHOOK_URL || '';
+  if (webhookUrl) {
+    fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event: 'consultation.paid', booking: record, whatsapp_url: waLink })
+    }).catch((err) => console.error('Webhook alert error:', err.message));
+  }
+}
+
 async function handleCreateOrder(req, res) {
   let body;
   try {
@@ -101,9 +161,10 @@ async function handleCreateOrder(req, res) {
   const name = String(body.name || '').trim();
   const phone = String(body.phone || '').trim();
   const course = String(body.course || '').trim();
-  const budget = String(body.budget || '').trim();
-  const project = String(body.project || '').trim();
+  const budget = String(body.budget || '').trim() || 'Not Decided Yet';
+  const project = String(body.project || '').trim() || 'Not sure yet – help me choose';
   const selectedPackage = String(body.selected_package || '').trim();
+  const tracking = body.tracking && typeof body.tracking === 'object' ? body.tracking : {};
   const digits = phone.replace(/\D+/g, '');
 
   if (name.length < 2) {
@@ -112,8 +173,8 @@ async function handleCreateOrder(req, res) {
   if (!(digits.length === 10 || (digits.length === 12 && digits.startsWith('91')))) {
     return sendJson(res, 422, { ok: false, error: 'Please enter a valid 10-digit mobile / WhatsApp number.' });
   }
-  if (!course || !budget || !project) {
-    return sendJson(res, 422, { ok: false, error: 'Course, budget, and project selection are required.' });
+  if (!course) {
+    return sendJson(res, 422, { ok: false, error: 'Please select your course.' });
   }
 
   const creds = getRazorpayCredentials();
@@ -144,7 +205,8 @@ async function handleCreateOrder(req, res) {
         course,
         budget,
         project: project.slice(0, 120),
-        package: selectedPackage.slice(0, 80)
+        package: selectedPackage.slice(0, 80),
+        utm_campaign: String(tracking.utm_campaign || '').slice(0, 80)
       }
     })
   });
@@ -171,6 +233,14 @@ async function handleCreateOrder(req, res) {
     budget,
     project,
     selected_package: selectedPackage,
+    tracking: {
+      utm_source: String(tracking.utm_source || ''),
+      utm_medium: String(tracking.utm_medium || ''),
+      utm_campaign: String(tracking.utm_campaign || ''),
+      utm_content: String(tracking.utm_content || ''),
+      fbclid: String(tracking.fbclid || ''),
+      referrer: String(tracking.referrer || '')
+    },
     created_at: new Date().toISOString(),
     paid_at: null
   };
@@ -216,6 +286,7 @@ async function handleVerifyPayment(req, res) {
   }
 
   const records = readBookings();
+  let updatedRecord = null;
   if (records[inquiryId]) {
     if (records[inquiryId].order_id !== orderId) {
       return sendJson(res, 400, { ok: false, error: 'Order ID mismatch for this inquiry.' });
@@ -223,7 +294,12 @@ async function handleVerifyPayment(req, res) {
     records[inquiryId].status = 'paid';
     records[inquiryId].payment_id = paymentId;
     records[inquiryId].paid_at = new Date().toISOString();
+    updatedRecord = records[inquiryId];
     writeBookings(records);
+  }
+
+  if (updatedRecord) {
+    notifyBookingPaid(updatedRecord);
   }
 
   return sendJson(res, 200, {
@@ -235,8 +311,79 @@ async function handleVerifyPayment(req, res) {
   });
 }
 
+function handleAdminBookings(req, res, searchParams) {
+  const adminKey = process.env.ADMIN_API_KEY || '';
+  if (!adminKey) {
+    return sendJson(res, 503, { ok: false, error: 'ADMIN_API_KEY is not configured in .env.' });
+  }
+  const provided = String(req.headers['x-admin-key'] || searchParams.get('key') || '');
+  const a = Buffer.from(adminKey, 'utf8');
+  const b = Buffer.from(provided, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return sendJson(res, 401, { ok: false, error: 'Unauthorized.' });
+  }
+
+  const list = Object.values(readBookings()).sort((x, y) =>
+    String(y.created_at || '').localeCompare(String(x.created_at || ''))
+  );
+
+  if (searchParams.get('format') === 'csv') {
+    const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = [
+      'inquiry_id',
+      'status',
+      'name',
+      'phone',
+      'course',
+      'project',
+      'budget',
+      'selected_package',
+      'payment_id',
+      'utm_source',
+      'utm_campaign',
+      'created_at',
+      'paid_at'
+    ];
+    const rows = [headers.join(',')].concat(
+      list.map((r) =>
+        [
+          r.inquiry_id,
+          r.status,
+          r.name,
+          r.phone,
+          r.course,
+          r.project,
+          r.budget,
+          r.selected_package,
+          r.payment_id,
+          r.tracking?.utm_source,
+          r.tracking?.utm_campaign,
+          r.created_at,
+          r.paid_at
+        ]
+          .map(csvEsc)
+          .join(',')
+      )
+    );
+    res.writeHead(200, {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="bookings.csv"',
+      'Cache-Control': 'no-store'
+    });
+    return res.end(rows.join('\n'));
+  }
+
+  const paidCount = list.filter((r) => r.status === 'paid').length;
+  return sendJson(res, 200, {
+    ok: true,
+    summary: { total: list.length, paid: paidCount, pending: list.length - paidCount },
+    bookings: list
+  });
+}
+
 const server = http.createServer(async (req, res) => {
-  const urlPath = (req.url || '/').split('?')[0];
+  const parsedUrl = new URL(req.url || '/', 'http://127.0.0.1');
+  const urlPath = parsedUrl.pathname;
 
   if (req.method === 'GET' && urlPath === '/api/health') {
     return sendJson(res, 200, { ok: true, service: 'projects-saas-api' });
@@ -246,6 +393,9 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'POST' && urlPath === '/api/verify-payment') {
     return handleVerifyPayment(req, res);
+  }
+  if (req.method === 'GET' && urlPath === '/api/admin/bookings') {
+    return handleAdminBookings(req, res, parsedUrl.searchParams);
   }
 
   return sendJson(res, 404, { ok: false, error: 'Not found' });

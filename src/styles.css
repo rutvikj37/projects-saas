@@ -880,6 +880,40 @@ a:hover { color: var(--blue-hover); }
 }
 .btn-card-primary:hover { background: var(--blue-hover); }
 
+.catalog-mobile-toggle {
+  text-align: center;
+  margin-top: 24px;
+}
+.deliverables-strip {
+  margin-top: 28px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 18px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.deliverables-strip strong {
+  color: #fff;
+  font-size: 14px;
+}
+.deliverables-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.deliverables-pills span {
+  background: rgba(255, 255, 255, 0.12);
+  color: #E2E8F0;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
 .tech-filter-bar {
   margin-top: 14px;
   display: inline-flex;
