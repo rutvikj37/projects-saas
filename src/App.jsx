@@ -20,98 +20,27 @@ function trackMetaEvent(eventName, params = {}) {
 }
 
 function ProjectThumb({ project }) {
+  const [imgFailed, setImgFailed] = useState(false);
   const numLabel = `#${String(project.no).padStart(2, '0')}`;
   const primaryTech = project.tech.split(',')[0].trim();
-  const isAi = project.type === 'AI' || project.type === 'AI/ML';
-  const isAppOnly = project.type === 'App';
-  const isWebApp = project.type === 'Web + App';
-
-  if (isAi) {
-    return (
-      <div className="project-thumb thumb-ai" aria-hidden="true">
-        <div className="thumb-chrome">
-          <span />
-          <span />
-          <span />
-          <small>
-            {numLabel} · {project.type} Engine
-          </small>
-        </div>
-        <div className="thumb-ai-panel">
-          <div className="thumb-ai-bars">
-            <div className="thumb-ai-bar">
-              <span style={{ width: '88%' }} />
-            </div>
-            <div className="thumb-ai-bar">
-              <span style={{ width: '72%' }} />
-            </div>
-            <div className="thumb-ai-bar">
-              <span style={{ width: '94%' }} />
-            </div>
-          </div>
-          <div className="thumb-ai-foot">
-            <span>{primaryTech}</span>
-            <span>Model Ready</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (isAppOnly) {
-    return (
-      <div className="project-thumb thumb-app" aria-hidden="true">
-        <div className="thumb-chrome">
-          <span />
-          <span />
-          <span />
-          <small>{numLabel} · Mobile App</small>
-        </div>
-        <div className="thumb-ui">
-          <div className="thumb-phone">
-            <div className="thumb-phone-screen">
-              <div className="thumb-phone-bar" />
-              <div className="thumb-phone-box" />
-            </div>
-          </div>
-          <div className="thumb-content">
-            <div className="thumb-panel">
-              <span>Android / iOS</span>
-              <span className="thumb-pill">{primaryTech}</span>
-            </div>
-            <div className="thumb-row">
-              <div className="thumb-box" />
-              <div className="thumb-box accent" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
-    <div className={`project-thumb ${isWebApp ? 'thumb-webapp' : ''}`} aria-hidden="true">
-      <div className="thumb-chrome">
-        <span />
-        <span />
-        <span />
-        <small>
+    <div className="project-thumb-photo">
+      {project.image && !imgFailed && (
+        <img
+          src={project.image}
+          alt={project.t}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setImgFailed(true)}
+        />
+      )}
+      <div className="project-thumb-overlay">
+        <span className="project-thumb-tag">
           {numLabel} · {project.type}
-        </small>
-      </div>
-      <div className="thumb-ui">
-        <div className="thumb-nav" />
-        <div className="thumb-content">
-          <div className="thumb-row">
-            <div className="thumb-box" />
-            <div className="thumb-box" />
-            <div className="thumb-box accent" />
-          </div>
-          <div className="thumb-panel">
-            <span>{isWebApp ? 'Web + Mobile' : project.cat}</span>
-            <span className="thumb-pill">{primaryTech}</span>
-          </div>
-        </div>
+        </span>
+        <span className="project-thumb-tag">{primaryTech}</span>
       </div>
     </div>
   );
@@ -436,8 +365,7 @@ export default function App() {
       const consultEl = consultRef.current;
       const inConsultView =
         consultEl && consultEl.getBoundingClientRect().top < window.innerHeight * 0.85;
-      const hasOpenModal = Boolean(document.querySelector('.modal-backdrop'));
-      if (!inConsultView && !hasOpenModal) {
+      if (!inConsultView) {
         setConsultModalOpen((prev) => {
           if (prev) return prev;
           try {
@@ -563,9 +491,6 @@ export default function App() {
     setFormError('');
     setPayError('');
     if (step === 'done') setStep('form');
-    try {
-      sessionStorage.setItem('tx_consult_popup_seen', '1');
-    } catch {}
     setConsultModalOpen(true);
     trackMetaEvent('InitiateCheckout', {
       value: fee,
@@ -1449,6 +1374,14 @@ export default function App() {
             >
               ×
             </button>
+            {selectedProjectModal.image && (
+              <img
+                className="modal-hero-img"
+                src={selectedProjectModal.image}
+                alt={selectedProjectModal.t}
+                referrerPolicy="no-referrer"
+              />
+            )}
             <div className="eyebrow">
               #{String(selectedProjectModal.no).padStart(2, '0')} · {selectedProjectModal.cat}
             </div>
