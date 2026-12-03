@@ -719,10 +719,51 @@
     });
   }
 
+  function initVideoAndStickyCta() {
+    const video = $("#hero-video");
+    const overlay = $("#video-overlay");
+    const soundBtn = $("#video-sound-btn");
+
+    if (video && overlay && soundBtn) {
+      soundBtn.addEventListener("click", () => {
+        video.currentTime = 0;
+        video.muted = false;
+        video.loop = false;
+        video.controls = true;
+        video.play().catch(() => {});
+        overlay.hidden = true;
+      });
+    }
+
+    const stickyBar = $("#mobile-sticky-cta");
+    const heroEl = $("#hero-section");
+    const consultEl = $("#consult");
+    if (stickyBar && heroEl && consultEl && "IntersectionObserver" in window) {
+      let heroVisible = true;
+      let consultVisible = false;
+      const sync = () => {
+        stickyBar.hidden = heroVisible || consultVisible;
+      };
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.target === heroEl) heroVisible = entry.isIntersecting;
+            if (entry.target === consultEl) consultVisible = entry.isIntersecting;
+          });
+          sync();
+        },
+        { threshold: 0.1 }
+      );
+      obs.observe(heroEl);
+      obs.observe(consultEl);
+    }
+  }
+
   initBranding();
   initNav();
   renderStaticSections();
   renderCatalog();
   initConsultationFlow();
   initModalsAndSearch();
+  initVideoAndStickyCta();
 })();
