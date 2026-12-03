@@ -414,15 +414,15 @@ export const CATALOG_DATA = {
     },
     {
       q: 'Will a developer explain the code and prepare me for viva?',
-      a: 'Yes. In Professional and Premium packages, a dedicated developer walks you through every module, database table, and likely viva/interview questions.'
+      a: 'Yes. In the Developer Support (₹6,999) and Developer + Certificate (₹8,999) packages, our dedicated developer walks you through every module, database table, and likely viva/interview questions.'
     },
     {
       q: 'Do you format PPT and project reports as per college guidelines?',
       a: 'Yes. You get the synopsis, formatted project report (with ER, DFD, and architecture diagrams), and presentation PPT aligned with typical university rubrics.'
     },
     {
-      q: 'Do you provide an internship certificate?',
-      a: 'Yes, in the Premium package upon completing the live practical training modules, project walkthrough, and evaluation assignment.'
+      q: 'Do you provide a company internship & completion certificate?',
+      a: 'Yes, in the Developer + Certificate (₹8,999) package you receive official Techxsolutions company internship and project completion certificates upon completing the guided walkthrough and evaluation task.'
     }
   ]
 };

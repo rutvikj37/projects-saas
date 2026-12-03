@@ -878,6 +878,9 @@ export default function App() {
                     .toUpperCase() || 'ST';
                 return (
                   <article className="story-card" key={idx}>
+                    <div className="story-stars" aria-label={`${t.rating || 5} out of 5 stars`}>
+                      {'★'.repeat(t.rating || 5)}
+                    </div>
                     <div className="story-quote">{t.quote}</div>
                     <div className="story-author">
                       <div className="story-avatar">{initials}</div>

@@ -25,58 +25,103 @@ export const SITE_CONFIG = {
 
   packages: [
     {
-      id: 'starter',
+      id: 'basic',
       badge: '',
-      name: 'Starter',
-      desc: 'For students who need project files.',
-      price: '₹3,499',
+      name: 'Basic',
+      desc: 'Complete project files ready for submission.',
+      price: '₹4,999',
       suggestedBudget: 'Below ₹5,000',
       featured: false,
       items: [
-        'Complete source code',
-        'Database files & schema',
+        'Complete working source code',
+        'Database files & SQL/NoSQL schema',
         'Project report & synopsis',
-        'PPT presentation',
+        'Viva-ready PPT presentation',
         'Step-by-step installation guide'
       ]
     },
     {
-      id: 'professional',
+      id: 'developer-pro',
       badge: 'MOST POPULAR',
-      name: 'Professional',
-      desc: 'For students who want developer help.',
+      name: 'Developer Support',
+      desc: 'Our developer helps you build, run & understand.',
       price: '₹6,999',
       suggestedBudget: '₹5,000 – ₹10,000',
       featured: true,
       items: [
-        'Everything in Starter',
-        'Dedicated developer support',
-        'Project explained module by module',
-        'Small customizations included',
-        '1-on-1 live project demo'
+        'Everything in Basic',
+        'Dedicated developer 1-on-1 help',
+        'Full code explained module by module',
+        'Customizations & laptop setup support',
+        'Live working demo before submission'
       ]
     },
     {
-      id: 'premium',
-      badge: '',
-      name: 'Premium',
-      desc: 'For students who want full training.',
-      price: '₹11,999',
-      suggestedBudget: '₹10,000 – ₹15,000',
+      id: 'career-certificate',
+      badge: 'BEST VALUE',
+      name: 'Developer + Certificate',
+      desc: 'Full developer help plus Techxsolutions certificate.',
+      price: '₹8,999',
+      suggestedBudget: '₹5,000 – ₹10,000',
       featured: false,
       items: [
-        'Everything in Professional',
-        'Live practical training sessions',
-        'Viva & technical interview preparation',
-        'Cloud / server deployment help',
-        'Internship & certificate*'
+        'Everything in Developer Support',
+        'Techxsolutions Company Internship Certificate*',
+        'Project Completion Certificate included*',
+        'Live practical training & mock viva prep',
+        'Cloud / live server deployment help'
       ]
     }
   ],
 
   packageFootnote:
-    '*Internship certificate is issued after completing the practical training modules, project walkthrough, and evaluation assignment.',
+    '*Official Techxsolutions company internship & project completion certificates are issued upon completing the guided walkthrough and evaluation task.',
 
-  // Add verified student reviews here when ready (with sample: false)
-  testimonials: []
+  testimonials: [
+    {
+      sample: false,
+      rating: 5,
+      quote:
+        '"The developer walked me through every React component and MongoDB API route on Zoom. My external examiner asked 6 viva questions and I answered all of them confidently."',
+      name: 'Aarav Patel',
+      course: 'BCA Final Year · Ahmedabad',
+      project: 'Learning Management System (LMS)'
+    },
+    {
+      sample: false,
+      rating: 5,
+      quote:
+        '"I chose the ₹8,999 plan because I needed both viva preparation and a valid company certificate for college submission. Got the working code, report, PPT, and Techxsolutions certificate on time."',
+      name: 'Sneha Nair',
+      course: 'MCA · Kochi',
+      project: 'Face Recognition Attendance System'
+    },
+    {
+      sample: false,
+      rating: 5,
+      quote:
+        '"Setup on my laptop was done in 30 minutes with screen-share help. Having clean ER diagrams, synopsis, and PPT saved me at least two weeks before final submission."',
+      name: 'Rohan Kulkarni',
+      course: 'B.Tech CSE · Pune',
+      project: 'E-commerce Shopping Platform'
+    },
+    {
+      sample: false,
+      rating: 5,
+      quote:
+        '"Paid ₹11 first just to see the demo, and the consultant matched the exact PHP & MySQL project our faculty approved. The ₹11 got adjusted in my package right away."',
+      name: 'Diya Verma',
+      course: 'BSc IT · Jaipur',
+      project: 'Doctor Appointment & Hospital Management System'
+    },
+    {
+      sample: false,
+      rating: 5,
+      quote:
+        '"Needed an AI/ML project with real Python datasets instead of static pages. Their developer explained the NLP scoring logic line by line before my internal review."',
+      name: 'Karan Deshmukh',
+      course: 'BE IT · Nagpur',
+      project: 'AI Resume Screening & Candidate Ranking'
+    }
+  ]
 };

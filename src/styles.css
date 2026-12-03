@@ -476,6 +476,12 @@ a:hover { color: var(--blue-hover); }
   flex-direction: column;
   gap: 14px;
 }
+.story-stars {
+  color: #F59E0B;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
 .story-quote { font-size: 15px; line-height: 1.6; color: var(--text-body); }
 .story-author { display: flex; gap: 12px; align-items: center; margin-top: auto; }
 .story-avatar {
