@@ -1,0 +1,9 @@
+# Secrets & runtime data (never commit)
+api/.env
+.env
+data/bookings.json
+
+# OS / Editor / Logs
+.DS_Store
+Thumbs.db
+*.log
