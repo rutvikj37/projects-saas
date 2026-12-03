@@ -1,7 +1,7 @@
 export const SITE_CONFIG = {
   brandName: 'Techxsolutions',
   logoText: 'T',
-  logoImageUrl: '/assets/logo.jpg',
+  logoImageUrl: '/apple-touch-icon.png',
   tagline: 'Final year projects, developer training & internships',
   metaPixelId: '', // Optional: paste your Meta Pixel ID (e.g. '123456789012345') to auto-track PageView, InitiateCheckout & ₹11 Purchase
 
