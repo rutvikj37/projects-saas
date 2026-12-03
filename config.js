@@ -3,15 +3,15 @@
  * Update brandName, logo, contact, pricing, and policy details here once ready.
  */
 window.SITE_CONFIG = {
-  brandName: "[YOUR BRAND]",
-  logoText: "P",
-  logoImageUrl: "", // Optional: e.g. "./assets/logo.png"
+  brandName: "Techxsolutions",
+  logoText: "T",
+  logoImageUrl: "./assets/logo.jpg",
   tagline: "Final year projects, developer training & internships",
 
   contact: {
     whatsappNumber: "", // Digits with country code, e.g. "919876543210"
-    whatsappDefaultMessage: "Hi, I want to enquire about a Final Year Project.",
-    email: "support@example.com"
+    whatsappDefaultMessage: "Hi Techxsolutions, I want to enquire about a Final Year Project.",
+    email: "support@techxsolutions.io"
   },
 
   social: {
