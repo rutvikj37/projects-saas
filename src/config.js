@@ -5,7 +5,8 @@ export const SITE_CONFIG = {
   tagline: 'Final year projects, developer training & internships',
 
   contact: {
-    whatsappNumber: '', // Digits with country code, e.g. '919876543210'
+    whatsappNumber: '919227048595',
+    whatsappDisplay: '+91 92270 48595',
     whatsappDefaultMessage: 'Hi Techxsolutions, I want to enquire about a Final Year Project.',
     email: 'support@techxsolutions.io'
   },

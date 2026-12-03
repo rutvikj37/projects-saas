@@ -244,7 +244,7 @@ export const CATALOG_DATA = {
       d: 'Parse PDF/DOCX resumes automatically, extract skills, and rank candidates against job descriptions.',
       tech: 'Python, Django/Flask, NLP', duration: '3–5 days with training',
       modules: ['PDF/DOCX Resume Text Extraction', 'NLP Skill & Keyword Matching', 'Candidate Fit Score & Ranking', 'Recruiter Shortlist Export'],
-      deliverables: ['Python AI + Web Dashboard Code', 'Sample Resume Dataset', 'Synopsis & IEEE/College Report', 'Viva Presentation PPT']
+      deliverables: ['Python AI + Web Dashboard Code', 'Included Resume Dataset', 'Synopsis & IEEE/College Report', 'Viva Presentation PPT']
     },
     {
       no: 22, id: 'ai-support-chatbot', cat: 'AI & Machine Learning', type: 'AI',
@@ -260,7 +260,7 @@ export const CATALOG_DATA = {
       d: 'Upload lengthy PDFs or reports to extract key entities, bullet summaries, and Q&A insights.',
       tech: 'Python, Django/Flask, NLP', duration: '3–5 days with training',
       modules: ['PDF/Text Ingestion & Chunking', 'Extractive & Abstractive Summary', 'Key Entity & Topic Extraction', 'Document Q&A History'],
-      deliverables: ['Full Python + Web App Code', 'Sample PDF Corpus', 'Synopsis & Project Report', 'Viva Presentation PPT']
+      deliverables: ['Full Python + Web App Code', 'Included PDF Corpus', 'Synopsis & Project Report', 'Viva Presentation PPT']
     },
     {
       no: 24, id: 'ai-student-performance', cat: 'AI & Machine Learning', type: 'AI/ML',
@@ -292,7 +292,7 @@ export const CATALOG_DATA = {
       d: 'Capture faces from live webcam feeds and log verified student/staff attendance automatically.',
       tech: 'Python, OpenCV, Flask', duration: '3–5 days with training',
       modules: ['Face Detection & Encoding Pipeline', 'Real-Time Webcam Recognition', 'Duplicate-Entry Prevention', 'CSV/Excel Attendance Export'],
-      deliverables: ['Python + OpenCV + Flask Code', 'Sample Enrollment Images', 'Synopsis & Project Report', 'Viva Presentation PPT']
+      deliverables: ['Python + OpenCV + Flask Code', 'Test Enrollment Images', 'Synopsis & Project Report', 'Viva Presentation PPT']
     },
     {
       no: 28, id: 'ai-fake-news', cat: 'AI & Machine Learning', type: 'AI/ML',

@@ -405,13 +405,7 @@ export default function App() {
       title: 'Refund & Booking Fee Policy',
       paragraphs: [
         'The ₹11 consultation booking fee is 100% adjusted against any project package you choose.',
-        'If our team cannot match a suitable project or technology stack for your college requirements during the consultation, the ₹11 fee is refunded to your original payment method within 5–7 business days.'
-      ]
-    },
-    social: {
-      title: 'Social Links Coming Soon',
-      paragraphs: [
-        `Official social media profile links for ${brand} will be added shortly. Use the consultation form to connect directly.`
+        `If our team cannot match a suitable project or technology stack for your college requirements during the consultation, email ${SITE_CONFIG.contact.email} or message us on WhatsApp (${SITE_CONFIG.contact.whatsappDisplay}) for a full refund within 5–7 business days.`
       ]
     }
   };
@@ -888,7 +882,19 @@ export default function App() {
               </div>
 
               <div className="trust-box">
-                <strong>₹11 Booking Fee Guarantee:</strong> {SITE_CONFIG.bookingFee.policySummary}
+                <strong>₹11 Booking Fee Guarantee:</strong> {SITE_CONFIG.bookingFee.policySummary}{' '}
+                {waDigits && (
+                  <div style={{ marginTop: 8 }}>
+                    <a
+                      href={whatsappFabHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ fontWeight: 700, textDecoration: 'none' }}
+                    >
+                      Questions before booking? WhatsApp {SITE_CONFIG.contact.whatsappDisplay} →
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -925,7 +931,7 @@ export default function App() {
                     <input
                       id="c-phone"
                       type="tel"
-                      placeholder="+91 98XXX XXXXX"
+                      placeholder="+91 98765 43210"
                       autoComplete="tel"
                       value={form.phone}
                       onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
@@ -1176,32 +1182,22 @@ export default function App() {
             <button type="button" className="footer-link-btn" onClick={() => setPolicyModal('refund')}>
               Refund Policy
             </button>
-            <a
-              href={SITE_CONFIG.social.instagram || '#'}
-              target={SITE_CONFIG.social.instagram ? '_blank' : undefined}
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                if (!SITE_CONFIG.social.instagram) {
-                  e.preventDefault();
-                  setPolicyModal('social');
-                }
-              }}
-            >
-              Instagram
-            </a>
-            <a
-              href={SITE_CONFIG.social.linkedin || '#'}
-              target={SITE_CONFIG.social.linkedin ? '_blank' : undefined}
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                if (!SITE_CONFIG.social.linkedin) {
-                  e.preventDefault();
-                  setPolicyModal('social');
-                }
-              }}
-            >
-              LinkedIn
-            </a>
+            {waDigits && (
+              <a href={whatsappFabHref} target="_blank" rel="noopener noreferrer">
+                WhatsApp ({SITE_CONFIG.contact.whatsappDisplay})
+              </a>
+            )}
+            <a href={`mailto:${SITE_CONFIG.contact.email}`}>{SITE_CONFIG.contact.email}</a>
+            {SITE_CONFIG.social.instagram && (
+              <a href={SITE_CONFIG.social.instagram} target="_blank" rel="noopener noreferrer">
+                Instagram
+              </a>
+            )}
+            {SITE_CONFIG.social.linkedin && (
+              <a href={SITE_CONFIG.social.linkedin} target="_blank" rel="noopener noreferrer">
+                LinkedIn
+              </a>
+            )}
           </div>
         </div>
       </footer>
