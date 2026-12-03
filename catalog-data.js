@@ -3,7 +3,7 @@
  */
 window.CATALOG_DATA = {
   heroPoints: [
-    "30+ Real-World Projects",
+    "30 Real-World Projects",
     "Complete Source Code",
     "Dedicated Developer Support",
     "Live Practical Training",
@@ -11,18 +11,44 @@ window.CATALOG_DATA = {
   ],
 
   floats: [
-    { t: "Project Source Code", icon: "</>", bg: "#EAF0FF", fg: "#1E3FD1", posClass: "float-1" },
-    { t: "Project Documentation", icon: "DOC", bg: "#F3E8FF", fg: "#7C3AED", posClass: "float-2" },
-    { t: "PPT Presentation", icon: "PPT", bg: "#FFEDD5", fg: "#C2410C", posClass: "float-3" },
-    { t: "Live Developer Training", icon: "LIVE", bg: "#DCFCE7", fg: "#15803D", posClass: "float-4" },
-    { t: "Internship Certificate", icon: "CERT", bg: "#EAF0FF", fg: "#1E3FD1", posClass: "float-5" }
+    { t: "Source Code & DB", icon: "</>", bg: "#EAF0FF", fg: "#1E3FD1" },
+    { t: "Report & PPT Pack", icon: "DOC", bg: "#F3E8FF", fg: "#7C3AED" },
+    { t: "1-on-1 Live Training", icon: "LIVE", bg: "#DCFCE7", fg: "#15803D" },
+    { t: "Internship Certificate", icon: "CERT", bg: "#FFEDD5", fg: "#C2410C" }
   ],
 
   stats: [
     { big: "2,000+", small: "Student Projects Completed", icon: "M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5" },
-    { big: "30+", small: "Project Options", icon: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" },
-    { big: "8+", small: "Core Tech Stacks", icon: "M8 6l-6 6 6 6M16 6l6 6-6 6" },
-    { big: "Dedicated", small: "Developer Guidance", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6" }
+    { big: "30", small: "Industry Projects", icon: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" },
+    { big: "8", small: "Core Tech Stacks", icon: "M8 6l-6 6 6 6M16 6l6 6-6 6" },
+    { big: "1-on-1", small: "Developer Mentorship", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6" }
+  ],
+
+  degreeOutcomes: [
+    {
+      tag: "BCA · BSC IT",
+      title: "Clean Full-Stack & PHP/MySQL Projects",
+      desc: "Run-ready database projects with ER/DFD diagrams, setup walkthrough on your laptop, and clear code explanation.",
+      highlight: "Popular: LMS, HR & Payroll, Job Portal"
+    },
+    {
+      tag: "MCA · MSC IT",
+      title: "Scalable Architecture & AI/ML Systems",
+      desc: "Production-grade MERN, Next.js, Django, and ML models with API documentation and architecture slides.",
+      highlight: "Popular: Multi-Vendor Marketplace, AI Resume Screener"
+    },
+    {
+      tag: "B.TECH · BE",
+      title: "Deep Tech, Web + Mobile & Research Reports",
+      desc: "IEEE-aligned project reports, mobile + web integrations, and mock technical viva & placement interview prep.",
+      highlight: "Popular: Face Recognition, Sales Forecasting, Hotel Web+App"
+    },
+    {
+      tag: "DIPLOMA IT",
+      title: "Practical Guided Apps & Easy Viva Prep",
+      desc: "Step-by-step installation, database walkthrough, and ready presentation PPT tailored to diploma submission rubrics.",
+      highlight: "Popular: Inventory Software, Restaurant POS, Exam Portal"
+    }
   ],
 
   services: [

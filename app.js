@@ -97,7 +97,7 @@
     $("#hero-floats").innerHTML = (DATA.floats || [])
       .map(
         (f) => `
-        <div class="float-badge ${esc(f.posClass)}">
+        <div class="float-badge">
           <span class="float-icon" style="background:${esc(f.bg)};color:${esc(f.fg)}">${esc(f.icon)}</span>
           <span>${esc(f.t)}</span>
         </div>`
@@ -122,27 +122,46 @@
       .join("");
 
     const track = $("#stories-track");
-    track.innerHTML = (CFG.testimonials || [])
-      .map((t) => {
-        const initials = (t.name || "ST").replace(/[^A-Za-z ]/g, "").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "ST";
-        return `
-        <article class="story-card">
-          ${t.sample ? '<span class="sample-tag">SAMPLE – REPLACE WITH REAL REVIEW</span>' : ""}
-          <div class="story-quote">${esc(t.quote)}</div>
-          <div class="story-author">
-            <div class="story-avatar">${esc(initials)}</div>
-            <div>
-              <div class="story-name">${esc(t.name)}</div>
-              <div class="story-course">${esc(t.course)}</div>
-              <div class="story-project">${esc(t.project)}</div>
+    const realTestimonials = (CFG.testimonials || []).filter((t) => !t.sample);
+    if (realTestimonials.length > 0) {
+      $("#stories-eyebrow").textContent = "STUDENT STORIES";
+      $("#stories-heading").textContent = "What students say about their project";
+      $("#stories-controls").hidden = false;
+      track.className = "stories-track";
+      track.innerHTML = realTestimonials
+        .map((t) => {
+          const initials = (t.name || "ST").replace(/[^A-Za-z ]/g, "").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "ST";
+          return `
+          <article class="story-card">
+            <div class="story-quote">${esc(t.quote)}</div>
+            <div class="story-author">
+              <div class="story-avatar">${esc(initials)}</div>
+              <div>
+                <div class="story-name">${esc(t.name)}</div>
+                <div class="story-course">${esc(t.course)}</div>
+                <div class="story-project">${esc(t.project)}</div>
+              </div>
             </div>
-          </div>
-        </article>`;
-      })
-      .join("");
-
-    $("#stories-prev").addEventListener("click", () => track.scrollBy({ left: -350, behavior: "smooth" }));
-    $("#stories-next").addEventListener("click", () => track.scrollBy({ left: 350, behavior: "smooth" }));
+          </article>`;
+        })
+        .join("");
+      $("#stories-prev").addEventListener("click", () => track.scrollBy({ left: -350, behavior: "smooth" }));
+      $("#stories-next").addEventListener("click", () => track.scrollBy({ left: 350, behavior: "smooth" }));
+    } else {
+      $("#stories-controls").hidden = true;
+      track.className = "outcomes-grid";
+      track.innerHTML = (DATA.degreeOutcomes || [])
+        .map(
+          (o) => `
+          <article class="outcome-card">
+            <span class="outcome-tag">${esc(o.tag)}</span>
+            <h3>${esc(o.title)}</h3>
+            <p>${esc(o.desc)}</p>
+            <div class="outcome-highlight">${esc(o.highlight)}</div>
+          </article>`
+        )
+        .join("");
+    }
 
     $("#services-grid").innerHTML = (DATA.services || [])
       .map(
@@ -259,6 +278,84 @@
     });
   }
 
+  function renderProjectThumb(p, numLabel) {
+    const primaryTech = p.tech.split(",")[0].trim();
+    const isAi = p.type === "AI" || p.type === "AI/ML";
+    const isAppOnly = p.type === "App";
+    const isWebApp = p.type === "Web + App";
+
+    if (isAi) {
+      return `
+      <div class="project-thumb thumb-ai" aria-hidden="true">
+        <div class="thumb-chrome">
+          <span></span><span></span><span></span>
+          <small>${esc(numLabel)} · ${esc(p.type)} Engine</small>
+        </div>
+        <div class="thumb-ai-panel">
+          <div class="thumb-ai-bars">
+            <div class="thumb-ai-bar"><span style="width:88%"></span></div>
+            <div class="thumb-ai-bar"><span style="width:72%"></span></div>
+            <div class="thumb-ai-bar"><span style="width:94%"></span></div>
+          </div>
+          <div class="thumb-ai-foot">
+            <span>${esc(primaryTech)}</span>
+            <span>Model Ready</span>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (isAppOnly) {
+      return `
+      <div class="project-thumb thumb-app" aria-hidden="true">
+        <div class="thumb-chrome">
+          <span></span><span></span><span></span>
+          <small>${esc(numLabel)} · Mobile App</small>
+        </div>
+        <div class="thumb-ui">
+          <div class="thumb-phone">
+            <div class="thumb-phone-screen">
+              <div class="thumb-phone-bar"></div>
+              <div class="thumb-phone-box"></div>
+            </div>
+          </div>
+          <div class="thumb-content">
+            <div class="thumb-panel">
+              <span>Android / iOS</span>
+              <span class="thumb-pill">${esc(primaryTech)}</span>
+            </div>
+            <div class="thumb-row">
+              <div class="thumb-box"></div>
+              <div class="thumb-box accent"></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    return `
+    <div class="project-thumb ${isWebApp ? "thumb-webapp" : ""}" aria-hidden="true">
+      <div class="thumb-chrome">
+        <span></span><span></span><span></span>
+        <small>${esc(numLabel)} · ${esc(p.type)}</small>
+      </div>
+      <div class="thumb-ui">
+        <div class="thumb-nav"></div>
+        <div class="thumb-content">
+          <div class="thumb-row">
+            <div class="thumb-box"></div>
+            <div class="thumb-box"></div>
+            <div class="thumb-box accent"></div>
+          </div>
+          <div class="thumb-panel">
+            <span>${esc(isWebApp ? "Web + Mobile" : p.cat)}</span>
+            <span class="thumb-pill">${esc(primaryTech)}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
   function renderCatalog() {
     const allProjects = DATA.projects || [];
     const cats = DATA.categories || [];
@@ -292,29 +389,9 @@
     $("#projects-grid").innerHTML = shown
       .map((p) => {
         const numLabel = `#${String(p.no).padStart(2, "0")}`;
-        const primaryTech = p.tech.split(",")[0].trim();
         return `
         <article class="project-card">
-          <div class="project-thumb" aria-hidden="true">
-            <div class="thumb-chrome">
-              <span></span><span></span><span></span>
-              <small>${esc(numLabel)} · ${esc(p.type)}</small>
-            </div>
-            <div class="thumb-ui">
-              <div class="thumb-nav"></div>
-              <div class="thumb-content">
-                <div class="thumb-row">
-                  <div class="thumb-box"></div>
-                  <div class="thumb-box"></div>
-                  <div class="thumb-box accent"></div>
-                </div>
-                <div class="thumb-panel">
-                  <span>${esc(p.cat)}</span>
-                  <span class="thumb-pill">${esc(primaryTech)}</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          ${renderProjectThumb(p, numLabel)}
           <div class="project-body">
             <div class="project-meta-top">
               <span class="project-cat">${esc(numLabel)} · ${esc(p.cat)}</span>

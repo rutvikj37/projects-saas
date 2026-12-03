@@ -77,35 +77,6 @@ window.SITE_CONFIG = {
 
   packageFootnote: "*Internship certificate is issued after completing the practical training modules, project walkthrough, and evaluation assignment.",
 
-  // Replace with verified student testimonials when ready
-  testimonials: [
-    {
-      sample: true,
-      quote: "\"[Student feedback goes here – what the project and developer support helped them achieve.]\"",
-      name: "[Student Name]",
-      course: "[Course] · [College]",
-      project: "Doctor Appointment & Hospital Management System"
-    },
-    {
-      sample: true,
-      quote: "\"[Student feedback goes here – e.g. how live training helped in the viva.]\"",
-      name: "[Student Name]",
-      course: "[Course] · [College]",
-      project: "Face Recognition Attendance System"
-    },
-    {
-      sample: true,
-      quote: "\"[Student feedback goes here – e.g. how documentation and PPT saved time.]\"",
-      name: "[Student Name]",
-      course: "[Course] · [College]",
-      project: "E-commerce Shopping Platform"
-    },
-    {
-      sample: true,
-      quote: "\"[Student feedback goes here – e.g. internship experience.]\"",
-      name: "[Student Name]",
-      course: "[Course] · [College]",
-      project: "Learning Management System (LMS)"
-    }
-  ]
+  // Add verified student testimonials here when ready; when empty, the page shows Degree-Wise Project Outcomes instead.
+  testimonials: []
 };
