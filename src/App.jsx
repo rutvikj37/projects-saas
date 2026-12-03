@@ -419,13 +419,40 @@ export default function App() {
     []
   );
 
-  // Support Meta Ad deep links like https://projects.techxsolutions.io/?book=1
+  // Auto-open ₹11 popup immediately via ?book=1/#book, or once per session after 3.5s on the page
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     if (params.get('book') === '1' || window.location.hash === '#book') {
       setConsultModalOpen(true);
+      return;
     }
+    try {
+      if (sessionStorage.getItem('tx_consult_popup_seen')) return;
+    } catch {
+      // Ignore storage errors in private mode
+    }
+    const timer = setTimeout(() => {
+      const consultEl = consultRef.current;
+      const inConsultView =
+        consultEl && consultEl.getBoundingClientRect().top < window.innerHeight * 0.85;
+      const hasOpenModal = Boolean(document.querySelector('.modal-backdrop'));
+      if (!inConsultView && !hasOpenModal) {
+        setConsultModalOpen((prev) => {
+          if (prev) return prev;
+          try {
+            sessionStorage.setItem('tx_consult_popup_seen', '1');
+          } catch {}
+          trackMetaEvent('InitiateCheckout', {
+            value: fee,
+            currency: 'INR',
+            content_name: 'Auto Consultation Popup'
+          });
+          return true;
+        });
+      }
+    }, 3500);
+    return () => clearTimeout(timer);
   }, []);
 
   // Initialize Meta Pixel automatically if metaPixelId is provided in config.js
@@ -536,6 +563,9 @@ export default function App() {
     setFormError('');
     setPayError('');
     if (step === 'done') setStep('form');
+    try {
+      sessionStorage.setItem('tx_consult_popup_seen', '1');
+    } catch {}
     setConsultModalOpen(true);
     trackMetaEvent('InitiateCheckout', {
       value: fee,
