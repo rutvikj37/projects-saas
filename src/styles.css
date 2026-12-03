@@ -1022,7 +1022,7 @@ a:hover { color: var(--blue-hover); }
 .consult-form input,
 .consult-form select {
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   width: 100%;
   height: 48px;
   padding: 0 14px;
@@ -1254,13 +1254,49 @@ a:hover { color: var(--blue-hover); }
   border-radius: 22px;
   max-width: 680px;
   width: 100%;
-  max-height: 90vh;
+  max-height: 92dvh;
   overflow-y: auto;
   padding: 32px;
   position: relative;
   box-shadow: 0 24px 60px rgba(8, 20, 47, 0.28);
 }
 .modal-panel-sm { max-width: 540px; }
+.modal-panel-consult { max-width: 540px; padding: 28px; }
+.popup-offer-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(135deg, #0B1B3F 0%, #1E3FD1 100%);
+  color: #fff;
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  padding-right: 16px;
+}
+.popup-offer-text strong { display: block; font-size: 15px; }
+.popup-offer-text span { font-size: 12px; color: #DBEAFE; }
+.popup-price-pill {
+  background: #DCFCE7;
+  color: #166534;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.popup-head-title {
+  font-size: 24px;
+  margin: 0 0 4px;
+  padding-right: 36px;
+}
+.popup-head-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+}
 .modal-close {
   position: absolute;
   top: 16px;
@@ -1382,6 +1418,14 @@ a:hover { color: var(--blue-hover); }
   .site-footer { padding-bottom: 68px; }
 
   .consult-card { padding: 28px 22px; gap: 28px; }
+  .modal-backdrop { padding: 12px; align-items: flex-end; }
+  .modal-panel,
+  .modal-panel-consult {
+    padding: 22px 18px 24px;
+    border-radius: 20px 20px 14px 14px;
+  }
+  .popup-offer-banner { padding: 10px 12px; }
+  .popup-price-pill { font-size: 18px; padding: 5px 11px; }
 }
 
 @media (max-width: 640px) {

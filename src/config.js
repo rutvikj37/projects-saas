@@ -3,6 +3,7 @@ export const SITE_CONFIG = {
   logoText: 'T',
   logoImageUrl: '/assets/logo.jpg',
   tagline: 'Final year projects, developer training & internships',
+  metaPixelId: '', // Optional: paste your Meta Pixel ID (e.g. '123456789012345') to auto-track PageView, InitiateCheckout & ₹11 Purchase
 
   contact: {
     whatsappNumber: '919227048595',
