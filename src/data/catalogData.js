@@ -66,6 +66,18 @@ export const CATALOG_DATA = {
 
   categories: ['All', 'Business Software & CRM', 'Web & Mobile Apps', 'AI & Machine Learning'],
 
+  /** Bestsellers shown on the landing page (full catalog lives at /projects). */
+  featuredProjectIds: [
+    'lms',
+    'ecommerce-shopping',
+    'face-recognition-attendance',
+    'visa-crm',
+    'food-delivery-app',
+    'ai-resume-screening',
+    'hotel-booking',
+    'job-portal'
+  ],
+
   techCoverage: [
     { tech: 'React.js + Node.js', suitable: 'CRM, ERP, LMS, E-commerce', filterKey: 'React.js' },
     { tech: 'PHP + MySQL', suitable: 'Management systems, portals', filterKey: 'PHP' },

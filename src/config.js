@@ -74,6 +74,40 @@ export const SITE_CONFIG = {
     }
   ],
 
+  /**
+   * Meta landing page (/lp/) settings.
+   * liveStatsMinToShow: "X students booked this week" (real count from paid bookings) only shows once X reaches this number.
+   */
+  landing: {
+    liveStatsMinToShow: 10
+  },
+
+  /**
+   * Real proof for the landing page. Put files in public/assets/proof/ and list them here.
+   * Each section stays hidden until it has at least one item.
+   * - heroVideo: 15–20 sec vertical (9:16) MP4 of your developer showing a project. Replaces the current hero video.
+   * - heroPoster: a still frame (JPG) from that video, shown before play.
+   * - screenshots: real projects running, e.g. { src: '/assets/proof/lms-dashboard.jpg', caption: 'LMS admin dashboard (React + Node)' }
+   * - chats: WhatsApp chat screenshots shared WITH THE STUDENT'S PERMISSION (blur phone numbers / last names),
+   *   e.g. { src: '/assets/proof/chat-aarav.jpg', caption: 'Aarav, BCA · after his viva' }
+   */
+  realProof: {
+    heroVideo: '',
+    heroPoster: '',
+    // true = the screenshots are designed previews of catalog projects (current), so the page labels them as previews.
+    // Set to false once you replace them with screenshots of projects you actually delivered.
+    screenshotsArePreviews: true,
+    screenshots: [
+      { src: '/assets/proof/preview-lms.jpg', caption: 'Learning Management System · React + Node.js' },
+      { src: '/assets/proof/preview-face-attendance.jpg', caption: 'Face Recognition Attendance · Python + OpenCV' },
+      { src: '/assets/proof/preview-food-delivery.jpg', caption: 'Food Delivery App · Flutter + Firebase' },
+      { src: '/assets/proof/preview-ai-resume.jpg', caption: 'AI Resume Screening · Python + NLP' },
+      { src: '/assets/proof/preview-ecommerce.jpg', caption: 'E-commerce Platform · Next.js + Node.js' },
+      { src: '/assets/proof/preview-hotel-booking.jpg', caption: 'Hotel Booking Platform · React + Node.js' }
+    ],
+    chats: []
+  },
+
   packageFootnote:
     '*Official Techxsolutions company internship & project completion certificates are issued upon completing the guided walkthrough and evaluation task.',
 

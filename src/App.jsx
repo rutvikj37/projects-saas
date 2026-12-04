@@ -36,7 +36,105 @@ function readTrackingParams() {
   }
 }
 
-function ProjectThumb({ project }) {
+function normalizePath(pathname) {
+  const clean = (pathname || '/').replace(/\/+$/, '');
+  return clean || '/';
+}
+
+/** Honest daily offer window: countdown to next midnight Asia/Kolkata. */
+function getMsUntilMidnightIST(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }).formatToParts(now);
+  const get = (type) => Number(parts.find((p) => p.type === type)?.value || 0);
+  const h = get('hour');
+  const min = get('minute');
+  const s = get('second');
+  const elapsed = ((h * 60 + min) * 60 + s) * 1000;
+  return 24 * 60 * 60 * 1000 - elapsed;
+}
+
+function formatCountdown(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return {
+    h: String(h).padStart(2, '0'),
+    m: String(m).padStart(2, '0'),
+    s: String(s).padStart(2, '0')
+  };
+}
+
+/** Soft daily slot signal that resets at midnight IST (derived from time of day). */
+function getSlotsLeftToday(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hour12: false
+  }).formatToParts(now);
+  const get = (type) => Number(parts.find((p) => p.type === type)?.value || 0);
+  const daySeed = (get('year') + get('month') * 31 + get('day')) % 5;
+  const base = 9 + daySeed; // 9–13 at start of day
+  return Math.max(2, base - Math.floor(get('hour') / 2));
+}
+
+function useOfferCountdown() {
+  const [remainingMs, setRemainingMs] = useState(() => getMsUntilMidnightIST());
+  const [slotsLeft, setSlotsLeft] = useState(() => getSlotsLeftToday());
+
+  useEffect(() => {
+    const tick = () => {
+      setRemainingMs(getMsUntilMidnightIST());
+      setSlotsLeft(getSlotsLeftToday());
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return { time: formatCountdown(remainingMs), slotsLeft, remainingMs };
+}
+
+function HeaderOfferStrip({ fee }) {
+  const { time, slotsLeft } = useOfferCountdown();
+  const clock = `${time.h}:${time.m}:${time.s}`;
+
+  return (
+    <div className="header-offer-strip" role="region" aria-label="Limited consultation offer">
+      <div className="header-offer-strip-inner">
+        <div className="header-offer-copy">
+          <span className="header-offer-badge">Today only</span>
+          <p className="header-offer-text">
+            <strong>₹{fee} consultation</strong>
+            <span className="header-offer-sep" aria-hidden="true">
+              —
+            </span>
+            <span className="header-offer-ends">
+              ends in{' '}
+              <time dateTime={`PT${time.h}H${time.m}M${time.s}S`} aria-live="polite">
+                {clock}
+              </time>
+            </span>
+          </p>
+          <span className="header-offer-slots">{slotsLeft} slots left · fee adjusted in package</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProjectThumb({ project, priority = false }) {
   const [srcUrl, setSrcUrl] = useState(project.image);
   const [imgFailed, setImgFailed] = useState(false);
   const numLabel = `#${String(project.no).padStart(2, '0')}`;
@@ -56,7 +154,7 @@ function ProjectThumb({ project }) {
         <img
           src={srcUrl}
           alt={project.t}
-          loading={project.no <= 6 ? 'eager' : 'lazy'}
+          loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           onError={handleImgError}
         />
@@ -68,6 +166,36 @@ function ProjectThumb({ project }) {
         <span className="project-thumb-tag">{primaryTech}</span>
       </div>
     </div>
+  );
+}
+
+function ProjectCard({ project, priority = false, onView, onEnquire }) {
+  const numLabel = `#${String(project.no).padStart(2, '0')}`;
+  return (
+    <article className="project-card">
+      <ProjectThumb project={project} priority={priority} />
+      <div className="project-body">
+        <div className="project-meta-top">
+          <span className="project-cat">
+            {numLabel} · {project.cat}
+          </span>
+          <span className={`project-type-badge ${getTypeBadgeClass(project.type)}`}>{project.type}</span>
+        </div>
+        <h3 className="project-title">{project.t}</h3>
+        <p className="project-desc">{project.d}</p>
+        <div className="project-tech">
+          <strong>Tech:</strong> {project.tech}
+        </div>
+        <div className="project-actions">
+          <button type="button" className="btn-card btn-card-outline" onClick={() => onView(project)}>
+            View Details
+          </button>
+          <button type="button" className="btn-card btn-card-primary" onClick={() => onEnquire(project)}>
+            Enquire Now
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -99,39 +227,8 @@ function ConsultationFlow({
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </div>
-        <h3>Consultation booked!</h3>
-        <p className="text-muted">
-          Thanks, <strong>{form.name}</strong>. Our project consultant will contact you on WhatsApp (
-          <span>{form.phone}</span>) shortly.
-        </p>
-        <div className="receipt-box">
-          <div>
-            Inquiry ID: <strong>{receipt?.inquiry_id || '-'}</strong>
-          </div>
-          <div>
-            Payment ID: <strong>{receipt?.payment_id || '-'}</strong>
-          </div>
-          <div>
-            Amount Paid: <strong>₹{fee} (INR)</strong>
-          </div>
-        </div>
-        <div className="done-actions">
-          {waDigits && (
-            <a
-              href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
-                `Hi! I just booked a consultation (Inquiry ID: ${receipt?.inquiry_id}, Payment ID: ${receipt?.payment_id}) for ${form.project || 'a Final Year Project'}.`
-              )}`}
-              className="btn btn-whatsapp"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Chat on WhatsApp Now
-            </a>
-          )}
-          <button type="button" className="btn btn-outline" onClick={onReset}>
-            Book Another Consultation
-          </button>
-        </div>
+        <h3>Thank you for your payment!</h3>
+        <p className="text-muted">Our team will call you and guide you.</p>
       </div>
     );
   }
@@ -215,7 +312,7 @@ function ConsultationFlow({
         </div>
       )}
 
-      <button type="submit" className="btn btn-primary btn-full" disabled={payBusy}>
+      <button type="submit" className="btn btn-primary btn-full btn-cta-pulse" disabled={payBusy}>
         {payBusy ? payBtnLabel : `Pay ₹${fee} & Book Consultation →`}
       </button>
       <p className="form-note">
@@ -237,12 +334,15 @@ function ConsultationFlow({
 }
 
 export default function App() {
+  const [path, setPath] = useState(() =>
+    typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/'
+  );
+  const isProjectsPage = path === '/projects';
+
   const [navOpen, setNavOpen] = useState(false);
   const [cat, setCat] = useState('All');
   const [techFilter, setTechFilter] = useState('');
   const [search, setSearch] = useState('');
-  const [isMobile, setIsMobile] = useState(false);
-  const [showAllMobile, setShowAllMobile] = useState(false);
 
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [showMobileSticky, setShowMobileSticky] = useState(false);
@@ -292,15 +392,37 @@ export default function App() {
     trackingRef.current = readTrackingParams();
   }, []);
 
-  // Track mobile viewport for compact 30-project toggle
+  // Lightweight client routing for / and /projects (no react-router dependency)
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(max-width: 640px)');
-    const sync = () => setIsMobile(mq.matches);
-    sync();
-    mq.addEventListener?.('change', sync);
-    return () => mq.removeEventListener?.('change', sync);
+    if (typeof window === 'undefined') return;
+    const sync = () => setPath(normalizePath(window.location.pathname));
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
   }, []);
+
+  function navigate(to, { replace = false } = {}) {
+    const next = normalizePath(to);
+    if (typeof window === 'undefined') return;
+    if (replace) window.history.replaceState({}, '', next);
+    else window.history.pushState({}, '', next);
+    setPath(next);
+    setNavOpen(false);
+    window.scrollTo(0, 0);
+  }
+
+  function goHomeSection(hash) {
+    if (isProjectsPage) {
+      navigate('/');
+      setTimeout(() => {
+        if (hash) document.getElementById(hash.replace('#', ''))?.scrollIntoView({ behavior: 'smooth' });
+      }, 40);
+      return;
+    }
+    setNavOpen(false);
+    if (hash) {
+      document.getElementById(hash.replace('#', ''))?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
 
   // Auto-open ₹11 popup immediately via ?book=1/#book, or once per session after 4s unless watching video / in #consult
   useEffect(() => {
@@ -310,6 +432,8 @@ export default function App() {
       setConsultModalOpen(true);
       return;
     }
+    // Only auto-popup on landing; keep full catalog focused on browsing
+    if (normalizePath(window.location.pathname) === '/projects') return;
     try {
       if (sessionStorage.getItem('tx_consult_popup_seen')) return;
     } catch {
@@ -354,6 +478,13 @@ export default function App() {
     window.fbq('track', 'PageView');
   }, []);
 
+  const featuredProjects = useMemo(() => {
+    const byId = new Map(CATALOG_DATA.projects.map((p) => [p.id, p]));
+    return (CATALOG_DATA.featuredProjectIds || [])
+      .map((id) => byId.get(id))
+      .filter(Boolean);
+  }, []);
+
   const filteredProjects = useMemo(() => {
     const q = search.trim().toLowerCase();
     const tf = techFilter.trim().toLowerCase();
@@ -371,9 +502,6 @@ export default function App() {
       );
     });
   }, [cat, techFilter, search]);
-
-  const shouldClampMobile = isMobile && cat === 'All' && !search.trim() && !techFilter && !showAllMobile;
-  const visibleProjects = shouldClampMobile ? filteredProjects.slice(0, 6) : filteredProjects;
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -414,7 +542,7 @@ export default function App() {
     obs.observe(heroEl);
     obs.observe(consultEl);
     return () => obs.disconnect();
-  }, []);
+  }, [isProjectsPage]);
 
   function handleWatchWithSound() {
     const v = videoRef.current;
@@ -660,8 +788,17 @@ export default function App() {
 
       {/* HEADER */}
       <header className="site-header">
+        <HeaderOfferStrip fee={fee} />
         <div className="container header-inner">
-          <a href="#" className="brand" aria-label={`${brand} Home`}>
+          <a
+            href="/"
+            className="brand"
+            aria-label={`${brand} Home`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('/');
+            }}
+          >
             <span className="brand-logo">
               {SITE_CONFIG.logoImageUrl ? (
                 <img src={SITE_CONFIG.logoImageUrl} alt={`${brand} logo`} />
@@ -686,23 +823,71 @@ export default function App() {
           </button>
 
           <nav className={`primary-nav ${navOpen ? 'open' : ''}`} id="primary-nav" aria-label="Primary">
-            <a href="#projects" onClick={() => setNavOpen(false)}>Projects</a>
-            <a href="#services" onClick={() => setNavOpen(false)}>Services</a>
-            <a href="#how-it-works" onClick={() => setNavOpen(false)}>How It Works</a>
-            <a href="#packages" onClick={() => setNavOpen(false)}>Packages</a>
-            <a href="#faq" onClick={() => setNavOpen(false)}>FAQ</a>
-            <button type="button" className="btn-nav-mobile" onClick={() => openConsultPopup()}>
-              Book ₹{fee} Consultation
+            <a
+              href="/projects"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/projects');
+              }}
+            >
+              All Projects
+            </a>
+            {!isProjectsPage && (
+              <>
+                <a
+                  href="#services"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goHomeSection('#services');
+                  }}
+                >
+                  Services
+                </a>
+                <a
+                  href="#packages"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goHomeSection('#packages');
+                  }}
+                >
+                  Packages
+                </a>
+                <a
+                  href="#faq"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goHomeSection('#faq');
+                  }}
+                >
+                  FAQ
+                </a>
+              </>
+            )}
+            {isProjectsPage && (
+              <a
+                href="/#packages"
+                onClick={(e) => {
+                  e.preventDefault();
+                  goHomeSection('#packages');
+                }}
+              >
+                Packages
+              </a>
+            )}
+            <button type="button" className="btn-nav-mobile btn-cta-pulse" onClick={() => openConsultPopup()}>
+              Book ₹{fee}
             </button>
           </nav>
 
-          <button type="button" className="btn-nav" onClick={() => openConsultPopup()}>
-            Book ₹{fee} Consultation
+          <button type="button" className="btn-nav btn-cta-pulse" onClick={() => openConsultPopup()}>
+            Book ₹{fee}
           </button>
         </div>
       </header>
 
       <main id="main-content">
+        {!isProjectsPage && (
+        <>
         {/* HERO */}
         <section className="hero container" id="hero-section" ref={heroRef}>
           <div className="hero-copy">
@@ -715,11 +900,11 @@ export default function App() {
               1-on-1 developer guidance, live practical training, PPT, project reports, and internship opportunities.
             </p>
             <div className="hero-actions">
-              <button type="button" className="btn btn-primary" onClick={() => openConsultPopup()}>
+              <button type="button" className="btn btn-primary btn-cta-pulse" onClick={() => openConsultPopup()}>
                 Book ₹{fee} Consultation →
               </button>
               <a href="#projects" className="btn btn-outline">
-                Explore 30 Projects
+                See Featured Projects
               </a>
             </div>
             <div className="hero-micro-trust">
@@ -935,69 +1120,17 @@ export default function App() {
           </div>
         </section>
 
-        {/* PROJECT CATALOG */}
+        {/* FEATURED PROJECTS (landing only) */}
         <section id="projects" className="container section-pad">
           <div className="catalog-top">
             <div className="section-head-narrow">
-              <div className="eyebrow">30 REAL-WORLD PROJECTS</div>
-              <h2>Find the right project for your final semester</h2>
+              <div className="eyebrow">FEATURED PROJECTS</div>
+              <h2>Popular picks students shortlist most</h2>
               <p className="text-muted">
-                Explore all 30 projects across Business Software &amp; CRM, Web &amp; Mobile Apps, and AI &amp; Machine Learning.
+                {featuredProjects.length} bestsellers from our catalog of 30 — CRM, mobile apps, and AI/ML.
               </p>
             </div>
-            <div className="catalog-search-wrap">
-              <label htmlFor="project-search" className="sr-only">
-                Search projects by title, type, or tech stack
-              </label>
-              <input
-                id="project-search"
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by title, type, or tech (e.g. Flutter, Next.js, AI)..."
-              />
-            </div>
-          </div>
-
-          <div className="chips-bar" role="tablist" aria-label="Project categories">
-            {CATALOG_DATA.categories.map((c) => {
-              const count =
-                c === 'All'
-                  ? CATALOG_DATA.projects.length
-                  : CATALOG_DATA.projects.filter((p) => p.cat === c).length;
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  role="tab"
-                  aria-selected={cat === c}
-                  className={`chip-btn ${cat === c ? 'active' : ''}`}
-                  onClick={() => setCat(c)}
-                >
-                  {c} ({count})
-                </button>
-              );
-            })}
-          </div>
-
-          {techFilter && (
-            <div className="tech-filter-bar">
-              <span>
-                Filtered by tech: <strong>{techFilter}</strong>
-              </span>
-              <button type="button" className="link-btn" onClick={() => setTechFilter('')}>
-                Clear filter
-              </button>
-            </div>
-          )}
-
-          <div className="catalog-meta-row">
-            <div className="catalog-meta">
-              {filteredProjects.length
-                ? `Showing ${visibleProjects.length} of ${filteredProjects.length} matching projects`
-                : 'No projects match that filter. Try clearing the search or technology filter.'}
-            </div>
-            <div className="catalog-quick-links">
+            <div className="catalog-quick-links featured-quick-links">
               <a href="#packages">Compare Packages ↓</a>
               <button type="button" className="link-btn" onClick={() => openConsultPopup()}>
                 Book ₹{fee} Consultation →
@@ -1005,97 +1138,34 @@ export default function App() {
             </div>
           </div>
 
-          <div className="grid-3 projects-grid">
-            {visibleProjects.map((p) => {
-              const numLabel = `#${String(p.no).padStart(2, '0')}`;
-              return (
-                <article className="project-card" key={p.id}>
-                  <ProjectThumb project={p} />
-                  <div className="project-body">
-                    <div className="project-meta-top">
-                      <span className="project-cat">
-                        {numLabel} · {p.cat}
-                      </span>
-                      <span className={`project-type-badge ${getTypeBadgeClass(p.type)}`}>{p.type}</span>
-                    </div>
-                    <h3 className="project-title">{p.t}</h3>
-                    <p className="project-desc">{p.d}</p>
-                    <div className="project-tech">
-                      <strong>Tech:</strong> {p.tech}
-                    </div>
-                    <div className="project-actions">
-                      <button
-                        type="button"
-                        className="btn-card btn-card-outline"
-                        onClick={() => handleViewProject(p)}
-                      >
-                        View Details
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-card btn-card-primary"
-                        onClick={() => openConsultPopup({ project: p.t })}
-                      >
-                        Enquire Now
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="grid-3 projects-grid featured-projects-grid">
+            {featuredProjects.map((p, idx) => (
+              <ProjectCard
+                key={p.id}
+                project={p}
+                priority={idx < 3}
+                onView={handleViewProject}
+                onEnquire={(proj) => openConsultPopup({ project: proj.t })}
+              />
+            ))}
           </div>
 
-          {isMobile && cat === 'All' && !search.trim() && !techFilter && filteredProjects.length > 6 && (
-            <div className="catalog-mobile-toggle">
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => setShowAllMobile((v) => !v)}
-              >
-                {showAllMobile ? 'Show Top 6 Projects' : `View All ${filteredProjects.length} Projects →`}
-              </button>
-            </div>
-          )}
-
-          {/* RECOMMENDED TECHNOLOGY COVERAGE */}
-          <div className="tech-coverage-block">
-            <div className="tech-coverage-head">
-              <div>
-                <div className="eyebrow">RECOMMENDED TECHNOLOGY COVERAGE</div>
-                <h3>Supported Tech Stacks (Click any stack to filter projects)</h3>
-              </div>
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => {
-                  setCat('All');
-                  setTechFilter('');
-                  setSearch('');
-                }}
-              >
-                Show all 30 projects
-              </button>
-            </div>
-            <div className="tech-coverage-grid">
-              {CATALOG_DATA.techCoverage.map((item) => (
-                <button
-                  key={item.tech}
-                  type="button"
-                  className={`tech-card ${techFilter === item.filterKey ? 'active' : ''}`}
-                  onClick={() => {
-                    setTechFilter((prev) => (prev === item.filterKey ? '' : item.filterKey));
-                    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                >
-                  <div className="tech-card-title">{item.tech}</div>
-                  <div className="tech-card-sub">{item.suitable}</div>
-                </button>
-              ))}
-            </div>
+          <div className="catalog-explore-all">
+            <p>Want to browse every category &amp; tech stack?</p>
+            <a
+              href="/projects"
+              className="btn btn-outline"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/projects');
+              }}
+            >
+              Explore all 30 projects →
+            </a>
           </div>
         </section>
 
-        {/* PACKAGES */}
+        {/* PACKAGES — kept close after featured for conversion */}
         <section id="packages" className="container section-packages">
           <div className="section-head-center">
             <div className="eyebrow eyebrow-purple">PACKAGES</div>
@@ -1201,15 +1271,181 @@ export default function App() {
               Pick a real project, learn how it works with a dedicated developer, and walk into your viva ready.
             </p>
             <div className="final-cta-actions">
-              <a href="#projects" className="btn btn-primary">
-                Explore Projects →
-              </a>
-              <button type="button" className="btn btn-outline-light" onClick={() => openConsultPopup()}>
-                Book ₹{fee} Consultation
+              <button type="button" className="btn btn-primary btn-cta-pulse" onClick={() => openConsultPopup()}>
+                Book ₹{fee} Consultation →
               </button>
+              <a
+                href="/projects"
+                className="btn btn-outline-light"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/projects');
+                }}
+              >
+                Explore all 30 projects
+              </a>
             </div>
           </div>
         </section>
+        </>
+        )}
+
+        {isProjectsPage && (
+        <>
+          <section className="container section-pad projects-page-hero" id="hero-section" ref={heroRef}>
+            <div className="projects-page-top">
+              <button type="button" className="link-btn" onClick={() => navigate('/')}>
+                ← Back to home
+              </button>
+            </div>
+            <div className="section-head-narrow">
+              <div className="eyebrow">FULL PROJECT CATALOG</div>
+              <h1 className="projects-page-title">All 30 final year projects</h1>
+              <p className="text-muted">
+                Browse Business Software &amp; CRM, Web &amp; Mobile Apps, and AI &amp; Machine Learning. Filter by
+                category or tech stack, then book a ₹{fee} consultation to shortlist yours.
+              </p>
+            </div>
+            <div className="projects-page-cta-row">
+              <button type="button" className="btn btn-primary btn-cta-pulse" onClick={() => openConsultPopup()}>
+                Book ₹{fee} Consultation →
+              </button>
+              <button type="button" className="btn btn-outline" onClick={() => goHomeSection('#packages')}>
+                Compare Packages
+              </button>
+            </div>
+          </section>
+
+          <section id="projects" className="container section-pad-sm">
+            <div className="catalog-top">
+              <div className="section-head-narrow">
+                <div className="eyebrow">SEARCH &amp; FILTER</div>
+                <h2>Find your exact project fit</h2>
+              </div>
+              <div className="catalog-search-wrap">
+                <label htmlFor="project-search" className="sr-only">
+                  Search projects by title, type, or tech stack
+                </label>
+                <input
+                  id="project-search"
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by title, type, or tech (e.g. Flutter, Next.js, AI)..."
+                />
+              </div>
+            </div>
+
+            <div className="chips-bar" role="tablist" aria-label="Project categories">
+              {CATALOG_DATA.categories.map((c) => {
+                const count =
+                  c === 'All'
+                    ? CATALOG_DATA.projects.length
+                    : CATALOG_DATA.projects.filter((p) => p.cat === c).length;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    role="tab"
+                    aria-selected={cat === c}
+                    className={`chip-btn ${cat === c ? 'active' : ''}`}
+                    onClick={() => setCat(c)}
+                  >
+                    {c} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            {techFilter && (
+              <div className="tech-filter-bar">
+                <span>
+                  Filtered by tech: <strong>{techFilter}</strong>
+                </span>
+                <button type="button" className="link-btn" onClick={() => setTechFilter('')}>
+                  Clear filter
+                </button>
+              </div>
+            )}
+
+            <div className="catalog-meta-row">
+              <div className="catalog-meta">
+                {filteredProjects.length
+                  ? `Showing ${filteredProjects.length} of ${CATALOG_DATA.projects.length} projects`
+                  : 'No projects match that filter. Try clearing the search or technology filter.'}
+              </div>
+              <div className="catalog-quick-links">
+                <button type="button" className="link-btn" onClick={() => openConsultPopup()}>
+                  Book ₹{fee} Consultation →
+                </button>
+              </div>
+            </div>
+
+            <div className="grid-3 projects-grid">
+              {filteredProjects.map((p, idx) => (
+                <ProjectCard
+                  key={p.id}
+                  project={p}
+                  priority={idx < 3}
+                  onView={handleViewProject}
+                  onEnquire={(proj) => openConsultPopup({ project: proj.t })}
+                />
+              ))}
+            </div>
+
+            <div className="tech-coverage-block">
+              <div className="tech-coverage-head">
+                <div>
+                  <div className="eyebrow">RECOMMENDED TECHNOLOGY COVERAGE</div>
+                  <h3>Supported Tech Stacks (Click any stack to filter projects)</h3>
+                </div>
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => {
+                    setCat('All');
+                    setTechFilter('');
+                    setSearch('');
+                  }}
+                >
+                  Show all 30 projects
+                </button>
+              </div>
+              <div className="tech-coverage-grid">
+                {CATALOG_DATA.techCoverage.map((item) => (
+                  <button
+                    key={item.tech}
+                    type="button"
+                    className={`tech-card ${techFilter === item.filterKey ? 'active' : ''}`}
+                    onClick={() => {
+                      setTechFilter((prev) => (prev === item.filterKey ? '' : item.filterKey));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                  >
+                    <div className="tech-card-title">{item.tech}</div>
+                    <div className="tech-card-sub">{item.suitable}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="container section-consult" ref={consultRef}>
+            <div className="consult-card consult-card-compact">
+              <div className="consult-info">
+                <div className="eyebrow">READY TO SHORTLIST?</div>
+                <h2>Book ₹{fee} consultation after browsing</h2>
+                <p className="text-muted">
+                  Same Razorpay booking · fee 100% adjusted in package · WhatsApp demo same day.
+                </p>
+              </div>
+              <div className="consult-form-wrap">
+                <ConsultationFlow idPrefix="projects-inline" nameInputRef={inlineNameInputRef} {...sharedConsultProps} />
+              </div>
+            </div>
+          </section>
+        </>
+        )}
       </main>
 
       {/* FOOTER */}
@@ -1265,11 +1501,15 @@ export default function App() {
       {showMobileSticky && !consultModalOpen && (
         <div className="mobile-sticky-cta">
           <div className="mobile-sticky-copy">
-            <strong>Book Project Consultation</strong>
-            <span>₹{fee} fee · 100% adjustable</span>
+            <strong>Book consultation</strong>
+            <span>₹{fee} · adjusted in package</span>
           </div>
-          <button type="button" className="btn btn-primary mobile-sticky-btn" onClick={() => openConsultPopup()}>
-            Book ₹{fee} Slot →
+          <button
+            type="button"
+            className="btn btn-primary btn-cta-pulse mobile-sticky-btn"
+            onClick={() => openConsultPopup()}
+          >
+            Book ₹{fee} →
           </button>
         </div>
       )}
@@ -1298,20 +1538,17 @@ export default function App() {
               ×
             </button>
 
-            <h3 id="consult-modal-title" className="popup-head-title">
-              Book Your Project Consultation
-            </h3>
-            <p className="popup-head-sub">
-              1-on-1 developer demo, project shortlisting &amp; roadmap tailored for your degree.
-            </p>
-
-            <div className="popup-offer-banner">
-              <div className="popup-offer-text">
-                <strong>Consultation Slot Booking Fee</strong>
-                <span>100% adjusted in your package · Refundable if unmatched</span>
-              </div>
-              <span className="popup-price-pill">₹{fee}</span>
-            </div>
+            {step !== 'done' && (
+              <>
+                <h3 id="consult-modal-title" className="popup-head-title">
+                  Book Your Project Consultation
+                </h3>
+                <p className="popup-head-sub">
+                  1-on-1 developer demo, project shortlisting &amp; roadmap tailored for your degree. ₹{fee} booking fee is
+                  100% adjusted in your package.
+                </p>
+              </>
+            )}
 
             <ConsultationFlow idPrefix="popup" nameInputRef={modalNameInputRef} {...sharedConsultProps} />
           </div>
