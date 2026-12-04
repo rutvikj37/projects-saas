@@ -76,9 +76,9 @@ function Login({ onLogin, error, busy }) {
   const [password, setPassword] = useState('');
   const ready = email.trim() && password;
   return (
-    <div className="ad-login">
+    <div className="lx-login">
       <form
-        className="ad-login-card"
+        className="lx-login-card"
         onSubmit={(e) => {
           e.preventDefault();
           if (ready) onLogin(email.trim(), password);
@@ -102,8 +102,8 @@ function Login({ onLogin, error, busy }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        {error && <div className="ad-error">{error}</div>}
-        <button type="submit" className="ad-btn ad-btn-primary" disabled={busy || !ready}>
+        {error && <div className="lx-error">{error}</div>}
+        <button type="submit" className="lx-btn lx-btn-primary" disabled={busy || !ready}>
           {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
@@ -111,7 +111,7 @@ function Login({ onLogin, error, busy }) {
   );
 }
 
-/** Every detail the student filled in, plus booking and ad-source info. Empty fields are skipped. */
+/** Every detail the student filled in, plus booking and lx-source info. Empty fields are skipped. */
 function LeadDetails({ lead }) {
   const t = lead.tracking || {};
   const groups = [
@@ -154,16 +154,16 @@ function LeadDetails({ lead }) {
   ];
 
   return (
-    <div className="ad-details">
+    <div className="lx-details">
       {groups.map((g) => {
         const rows = g.rows.filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '');
         if (!rows.length) return null;
         return (
-          <div key={g.title} className="ad-details-group">
+          <div key={g.title} className="lx-details-group">
             <h4>{g.title}</h4>
             <dl>
               {rows.map(([k, v]) => (
-                <div key={k} className="ad-details-row">
+                <div key={k} className="lx-details-row">
                   <dt>{k}</dt>
                   <dd>{v}</dd>
                 </div>
@@ -196,24 +196,24 @@ function LeadCard({ lead, onUpdate }) {
   }
 
   return (
-    <article className={`ad-lead ${lead.status === 'paid' && lead.lead_status === 'new' ? 'is-new' : ''}`}>
-      <div className="ad-lead-top">
-        <div className="ad-lead-who">
+    <article className={`lx-lead ${lead.status === 'paid' && lead.lead_status === 'new' ? 'is-new' : ''}`}>
+      <div className="lx-lead-top">
+        <div className="lx-lead-who">
           <h3>{lead.name}</h3>
-          <div className="ad-lead-sub">
-            <span className="ad-tag">{lead.course}</span>
-            <a href={`tel:+${waNumber(lead.phone)}`} className="ad-phone">
+          <div className="lx-lead-sub">
+            <span className="lx-tag">{lead.course}</span>
+            <a href={`tel:+${waNumber(lead.phone)}`} className="lx-phone">
               +{waNumber(lead.phone)}
             </a>
           </div>
         </div>
-        <div className="ad-lead-right">
+        <div className="lx-lead-right">
           {lead.status === 'paid' ? (
-            <span className="ad-pay ad-pay-ok">₹{(lead.amount_paise || 1100) / 100} paid</span>
+            <span className="lx-pay lx-pay-ok">₹{(lead.amount_paise || 1100) / 100} paid</span>
           ) : (
-            <span className="ad-pay ad-pay-no">Not paid</span>
+            <span className="lx-pay lx-pay-no">Not paid</span>
           )}
-          <span className="ad-time" title={fmtDate(lead.paid_at || lead.created_at)}>
+          <span className="lx-time" title={fmtDate(lead.paid_at || lead.created_at)}>
             {timeAgo(lead.paid_at || lead.created_at)}
           </span>
         </div>
@@ -222,7 +222,7 @@ function LeadCard({ lead, onUpdate }) {
       <LeadDetails lead={lead} />
 
       {lead.status !== 'paid' && (
-        <div className="ad-attempt">
+        <div className="lx-attempt">
           {lead.last_payment_event
             ? lead.last_payment_event.event === 'failed'
               ? `❌ Payment failed${lead.last_payment_event.reason ? `: ${lead.last_payment_event.reason}` : ''}`
@@ -233,16 +233,16 @@ function LeadCard({ lead, onUpdate }) {
         </div>
       )}
 
-      <div className="ad-lead-actions">
-        <a className="ad-btn ad-btn-wa" href={waLink(lead)} target="_blank" rel="noopener noreferrer"
+      <div className="lx-lead-actions">
+        <a className="lx-btn lx-btn-wa" href={waLink(lead)} target="_blank" rel="noopener noreferrer"
           onClick={() => lead.lead_status === 'new' && save({ lead_status: 'contacted' })}>
           WhatsApp
         </a>
-        <a className="ad-btn ad-btn-ghost" href={`tel:+${waNumber(lead.phone)}`}>
+        <a className="lx-btn lx-btn-ghost" href={`tel:+${waNumber(lead.phone)}`}>
           Call
         </a>
         <select
-          className={`ad-status ${meta.cls}`}
+          className={`lx-status ${meta.cls}`}
           value={lead.lead_status}
           disabled={saving}
           onChange={(e) => save({ lead_status: e.target.value })}
@@ -254,25 +254,25 @@ function LeadCard({ lead, onUpdate }) {
             </option>
           ))}
         </select>
-        <button type="button" className="ad-btn ad-btn-ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <button type="button" className="lx-btn lx-btn-ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           Notes{notes.length ? ` (${notes.length})` : ''}
         </button>
       </div>
 
       {open && (
-        <div className="ad-notes">
-          {notes.length === 0 && <p className="ad-muted">No notes yet.</p>}
+        <div className="lx-notes">
+          {notes.length === 0 && <p className="lx-muted">No notes yet.</p>}
           {notes
             .slice()
             .reverse()
             .map((n, i) => (
-              <div key={i} className="ad-note">
+              <div key={i} className="lx-note">
                 <p>{n.text}</p>
                 <small>{fmtDate(n.at)}</small>
               </div>
             ))}
           <form
-            className="ad-note-form"
+            className="lx-note-form"
             onSubmit={(e) => {
               e.preventDefault();
               if (note.trim()) save({ note: note.trim() });
@@ -285,7 +285,7 @@ function LeadCard({ lead, onUpdate }) {
               onChange={(e) => setNote(e.target.value)}
               maxLength={1000}
             />
-            <button type="submit" className="ad-btn ad-btn-primary" disabled={saving || !note.trim()}>
+            <button type="submit" className="lx-btn lx-btn-primary" disabled={saving || !note.trim()}>
               Add
             </button>
           </form>
@@ -448,71 +448,71 @@ export default function AdminPanel() {
   }
 
   return (
-    <div className="ad-app">
-      <header className="ad-header">
-        <div className="ad-wrap ad-header-inner">
-          <div className="ad-brand">
+    <div className="lx-app">
+      <header className="lx-header">
+        <div className="lx-wrap lx-header-inner">
+          <div className="lx-brand">
             <img src={SITE_CONFIG.logoImageUrl} alt="" width="28" height="28" />
             <span>{BRAND} · Leads</span>
           </div>
-          <div className="ad-header-actions">
-            <button type="button" className="ad-btn ad-btn-dark" onClick={() => load(key)} disabled={loading}>
+          <div className="lx-header-actions">
+            <button type="button" className="lx-btn lx-btn-dark" onClick={() => load(key)} disabled={loading}>
               {loading ? 'Loading…' : '↻ Refresh'}
             </button>
-            <button type="button" className="ad-btn ad-btn-dark" onClick={exportCsv}>
+            <button type="button" className="lx-btn lx-btn-dark" onClick={exportCsv}>
               ⬇ CSV
             </button>
-            <button type="button" className="ad-btn ad-btn-dark" onClick={logout}>
+            <button type="button" className="lx-btn lx-btn-dark" onClick={logout}>
               Log out
             </button>
           </div>
         </div>
       </header>
 
-      <main className="ad-wrap">
+      <main className="lx-wrap">
         {error && (
-          <div className="ad-error" role="alert">
+          <div className="lx-error" role="alert">
             {error}
           </div>
         )}
 
-        <section className="ad-stats">
-          <div className="ad-stat">
+        <section className="lx-stats">
+          <div className="lx-stat">
             <strong>{stats.today}</strong>
             <span>Paid today</span>
           </div>
-          <div className="ad-stat ad-stat-hot">
+          <div className="lx-stat lx-stat-hot">
             <strong>{stats.newLeads}</strong>
             <span>New, not contacted</span>
           </div>
-          <div className="ad-stat">
+          <div className="lx-stat">
             <strong>{stats.paid}</strong>
             <span>Total paid leads</span>
           </div>
-          <div className="ad-stat">
+          <div className="lx-stat">
             <strong>{stats.converted}</strong>
             <span>Converted</span>
           </div>
-          <div className="ad-stat">
+          <div className="lx-stat">
             <strong>{stats.unpaid}</strong>
             <span>Filled form, not paid</span>
           </div>
         </section>
 
-        <section className="ad-toolbar">
-          <div className="ad-tabs" role="tablist">
+        <section className="lx-toolbar">
+          <div className="lx-tabs" role="tablist">
             {[
               ['paid', `Paid (${stats.paid})`],
               ['unpaid', `Not paid (${stats.unpaid})`],
               ['all', `All (${bookings.length})`]
             ].map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k}
-                className={`ad-tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>
+                className={`lx-tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>
                 {label}
               </button>
             ))}
           </div>
-          <div className="ad-filters">
+          <div className="lx-filters">
             <input type="search" placeholder="Search name, phone, ID, campaign…" value={q} onChange={(e) => setQ(e.target.value)} />
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter by status">
               <option value="">All statuses</option>
@@ -529,9 +529,9 @@ export default function AdminPanel() {
           </div>
         </section>
 
-        <section className="ad-list">
+        <section className="lx-list">
           {visible.length === 0 ? (
-            <div className="ad-empty">
+            <div className="lx-empty">
               {bookings.length === 0
                 ? 'No leads yet. They will appear here as soon as someone books from the landing page.'
                 : q || statusFilter || courseFilter
@@ -547,7 +547,7 @@ export default function AdminPanel() {
           )}
         </section>
 
-        <p className="ad-foot">
+        <p className="lx-foot">
           Updates every minute{lastLoaded ? ` · last loaded ${lastLoaded.toLocaleTimeString('en-IN')}` : ''}
         </p>
       </main>

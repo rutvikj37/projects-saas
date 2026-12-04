@@ -21,17 +21,17 @@ class ErrorBoundary extends React.Component {
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div className="ad-login">
-        <div className="ad-login-card">
+      <div className="lx-login">
+        <div className="lx-login-card">
           <h1>Something went wrong</h1>
           <p>The admin panel hit an error. Reload to try again.</p>
-          <div className="ad-error">{String(this.state.error?.message || this.state.error)}</div>
-          <button type="button" className="ad-btn ad-btn-primary" onClick={() => window.location.reload()}>
+          <div className="lx-error">{String(this.state.error?.message || this.state.error)}</div>
+          <button type="button" className="lx-btn lx-btn-primary" onClick={() => window.location.reload()}>
             Reload
           </button>
           <button
             type="button"
-            className="ad-btn ad-btn-ghost"
+            className="lx-btn lx-btn-ghost"
             onClick={() => {
               try {
                 sessionStorage.removeItem('tx_admin_token');
