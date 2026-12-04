@@ -176,38 +176,21 @@ function ConsultationFlow({
         />
       </div>
 
-      <div className="form-row-2">
-        <div>
-          <label htmlFor={`${idPrefix}-course`}>Course *</label>
-          <select
-            id={`${idPrefix}-course`}
-            value={form.course}
-            onChange={(e) => setForm((f) => ({ ...f, course: e.target.value }))}
-            required
-          >
-            <option value="">Select course</option>
-            {CATALOG_DATA.courses.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor={`${idPrefix}-budget`}>Budget Range (Optional)</label>
-          <select
-            id={`${idPrefix}-budget`}
-            value={form.budget}
-            onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))}
-          >
-            <option value="">Not Decided Yet</option>
-            {CATALOG_DATA.budgets.map((b) => (
-              <option key={b} value={b}>
-                {b}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div>
+        <label htmlFor={`${idPrefix}-course`}>Course *</label>
+        <select
+          id={`${idPrefix}-course`}
+          value={form.course}
+          onChange={(e) => setForm((f) => ({ ...f, course: e.target.value }))}
+          required
+        >
+          <option value="">Select course</option>
+          {CATALOG_DATA.courses.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>
@@ -274,7 +257,6 @@ export default function App() {
     name: '',
     phone: '',
     course: '',
-    budget: '',
     project: ''
   });
   const [formError, setFormError] = useState('');
@@ -452,10 +434,6 @@ export default function App() {
     }
     if (opts.pkg) {
       setSelectedPackage(`${opts.pkg.name} (${opts.pkg.price})`);
-      setForm((prev) => ({
-        ...prev,
-        budget: prev.budget || opts.pkg.suggestedBudget
-      }));
     }
     setNavOpen(false);
     setSelectedProjectModal(null);
@@ -531,7 +509,6 @@ export default function App() {
 
     try {
       const chosenProject = form.project || 'Not sure yet – help me choose';
-      const chosenBudget = form.budget || 'Not Decided Yet';
 
       const orderRes = await fetch('/api/create-order', {
         method: 'POST',
@@ -540,7 +517,6 @@ export default function App() {
           name,
           phone,
           course: form.course,
-          budget: chosenBudget,
           project: chosenProject,
           selected_package: selectedPackage,
           tracking: trackingRef.current
@@ -566,7 +542,6 @@ export default function App() {
           inquiry_id: orderData.inquiry_id,
           course: form.course,
           project: chosenProject,
-          budget: chosenBudget,
           package: selectedPackage || 'Not specified'
         },
         theme: { color: '#2F5BFF' },
@@ -625,7 +600,7 @@ export default function App() {
   }
 
   function handleResetBooking() {
-    setForm({ name: '', phone: '', course: '', budget: '', project: '' });
+    setForm({ name: '', phone: '', course: '', project: '' });
     setSelectedPackage('');
     setReceipt(null);
     setFormError('');

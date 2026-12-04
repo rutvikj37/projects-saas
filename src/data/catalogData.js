@@ -382,15 +382,6 @@ export const CATALOG_DATA = {
 
   courses: ['BCA', 'MCA', 'B.Tech', 'BE', 'BSc IT', 'MSc IT', 'Diploma IT', 'Other'],
 
-  budgets: [
-    'Below ₹5,000',
-    '₹5,000 – ₹10,000',
-    '₹10,000 – ₹15,000',
-    '₹15,000 – ₹25,000',
-    'Above ₹25,000',
-    'Not Decided Yet'
-  ],
-
   faqs: [
     {
       q: 'Which students can apply?',
