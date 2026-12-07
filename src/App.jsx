@@ -116,7 +116,7 @@ function HeaderOfferStrip({ fee }) {
         <div className="header-offer-copy">
           <span className="header-offer-badge">Today only</span>
           <p className="header-offer-text">
-            <strong>₹{fee} consultation</strong>
+            <strong>FREE consultation</strong>
             <span className="header-offer-sep" aria-hidden="true">
               —
             </span>
@@ -127,7 +127,7 @@ function HeaderOfferStrip({ fee }) {
               </time>
             </span>
           </p>
-          <span className="header-offer-slots">{slotsLeft} slots left · fee adjusted in package</span>
+          <span className="header-offer-slots">{slotsLeft} slots left · no payment needed</span>
         </div>
       </div>
     </div>
@@ -227,7 +227,7 @@ function ConsultationFlow({
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </div>
-        <h3>Thank you for your payment!</h3>
+        <h3>Thank you! Your free consultation is booked.</h3>
         <p className="text-muted">Our team will call you and guide you.</p>
       </div>
     );
@@ -313,10 +313,10 @@ function ConsultationFlow({
       )}
 
       <button type="submit" className="btn btn-primary btn-full btn-cta-pulse" disabled={payBusy}>
-        {payBusy ? payBtnLabel : `Pay ₹${fee} & Book Consultation →`}
+        {payBusy ? 'Booking…' : 'Book FREE Consultation →'}
       </button>
       <p className="form-note">
-        Secure payment via Razorpay (UPI · Cards) · ₹{fee} is 100% adjustable in your package.{' '}
+        100% FREE consultation · No payment needed.{' '}
         <button type="button" className="inline-link-btn" onClick={onOpenPrivacy}>
           Privacy Policy
         </button>
@@ -361,7 +361,7 @@ export default function App() {
   });
   const [formError, setFormError] = useState('');
   const [payBusy, setPayBusy] = useState(false);
-  const [payBtnLabel, setPayBtnLabel] = useState('Pay ₹11 & Book Consultation →');
+  const payBtnLabel = 'Booking…';
   const [receipt, setReceipt] = useState(null);
 
   const videoRef = useRef(null);
@@ -424,7 +424,7 @@ export default function App() {
     }
   }
 
-  // Auto-open ₹11 popup immediately via ?book=1/#book, or once per session after 4s unless watching video / in #consult
+  // Auto-open free consultation popup immediately via ?book=1/#book, or once per session after 4s unless watching video / in #consult
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -569,9 +569,7 @@ export default function App() {
     if (step === 'done') setStep('form');
     setConsultModalOpen(true);
     trackMetaEvent('InitiateCheckout', {
-      value: fee,
-      currency: 'INR',
-      content_name: opts.project || opts.pkg?.name || 'Consultation'
+      content_name: opts.project || opts.pkg?.name || 'Free Consultation'
     });
     setTimeout(() => modalNameInputRef.current?.focus(), 120);
   }
@@ -581,18 +579,6 @@ export default function App() {
     trackMetaEvent('ViewContent', {
       content_name: project.t,
       content_category: project.cat
-    });
-  }
-
-  function ensureRazorpayLoaded() {
-    if (typeof window.Razorpay === 'function') return Promise.resolve(true);
-    return new Promise((resolve) => {
-      const s = document.createElement('script');
-      s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      s.async = true;
-      s.onload = () => resolve(typeof window.Razorpay === 'function');
-      s.onerror = () => resolve(false);
-      document.head.appendChild(s);
     });
   }
 
@@ -617,28 +603,10 @@ export default function App() {
 
     setFormError('');
     setPayBusy(true);
-    setPayBtnLabel('Loading Razorpay...');
-
-    trackMetaEvent('InitiateCheckout', {
-      value: fee,
-      currency: 'INR',
-      content_name: form.project || selectedPackage || 'Consultation'
-    });
-
-    const sdkReady = await ensureRazorpayLoaded();
-    if (!sdkReady) {
-      setFormError('Razorpay Checkout script could not load. Please check your internet connection and try again.');
-      setPayBusy(false);
-      setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
-      return;
-    }
-
-    setPayBtnLabel('Creating ₹11 order...');
+    const chosenProject = form.project || 'Not sure yet – help me choose';
 
     try {
-      const chosenProject = form.project || 'Not sure yet – help me choose';
-
-      const orderRes = await fetch('/api/create-order', {
+      const res = await fetch('/api/free-consultation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -647,83 +615,25 @@ export default function App() {
           course: form.course,
           project: chosenProject,
           selected_package: selectedPackage,
-          tracking: trackingRef.current
+          tracking: trackingRef.current,
+          user_agent: navigator.userAgent,
+          event_source_url: window.location.href
         })
       });
-      const orderData = await orderRes.json().catch(() => ({}));
-      if (!orderRes.ok || !orderData.ok) {
-        throw new Error(orderData.error || 'Unable to create Razorpay order.');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Something went wrong. Please try again or WhatsApp us.');
       }
-
-      const options = {
-        key: orderData.key_id,
-        amount: orderData.amount,
-        currency: orderData.currency || 'INR',
-        name: brand,
-        description: `Consultation Booking Fee (₹${fee})`,
-        order_id: orderData.order_id,
-        prefill: {
-          name,
-          contact: phone
-        },
-        notes: {
-          inquiry_id: orderData.inquiry_id,
-          course: form.course,
-          project: chosenProject,
-          package: selectedPackage || 'Not specified'
-        },
-        theme: { color: '#2F5BFF' },
-        modal: {
-          ondismiss: () => {
-            setPayBusy(false);
-            setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
-          }
-        },
-        handler: async (response) => {
-          setPayBtnLabel('Confirming booking...');
-          try {
-            const verifyRes = await fetch('/api/verify-payment', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                inquiry_id: orderData.inquiry_id,
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature
-              })
-            });
-            const verifyData = await verifyRes.json().catch(() => ({}));
-            if (!verifyRes.ok || !verifyData.ok) {
-              throw new Error(verifyData.error || 'Payment verification failed.');
-            }
-            setReceipt(verifyData);
-            setPayBusy(false);
-            setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
-            setStep('done');
-            trackMetaEvent('Purchase', {
-              value: fee,
-              currency: 'INR',
-              content_name: chosenProject
-            });
-          } catch (verifyErr) {
-            setFormError(verifyErr.message);
-            setPayBusy(false);
-            setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
-          }
-        }
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.on('payment.failed', (resp) => {
-        setFormError(resp?.error?.description || 'Payment failed or was cancelled.');
-        setPayBusy(false);
-        setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
+      setReceipt(data);
+      setStep('done');
+      trackMetaEvent('Lead', {
+        content_name: chosenProject,
+        content_category: form.course
       });
-      rzp.open();
     } catch (err) {
       setFormError(err.message);
+    } finally {
       setPayBusy(false);
-      setPayBtnLabel(`Pay ₹${fee} & Book Consultation →`);
     }
   }
 
@@ -744,7 +654,7 @@ export default function App() {
       title: 'Privacy Policy',
       paragraphs: [
         `${brand} collects your name, WhatsApp number, course, and project preferences solely to schedule your consultation and share project details.`,
-        'We never sell or share your contact number with third-party marketers. Payments are processed securely via Razorpay.'
+        'We never sell or share your contact number with third-party marketers.'
       ]
     },
     terms: {
@@ -752,13 +662,6 @@ export default function App() {
       paragraphs: [
         `Projects, source code, documentation, and live practical training provided by ${brand} are intended for educational learning, guided final-year development, and viva preparation.`,
         'Internship certificates are awarded after completing the required training and evaluation tasks in the Premium package.'
-      ]
-    },
-    refund: {
-      title: 'Refund & Booking Fee Policy',
-      paragraphs: [
-        `The ₹${fee} consultation booking fee is 100% adjusted against any project package you choose.`,
-        `If our team cannot match a suitable project or technology stack for your college requirements during the consultation, email ${SITE_CONFIG.contact.email} or message us on WhatsApp (${SITE_CONFIG.contact.whatsappDisplay}) for a full refund within 5–7 business days.`
       ]
     }
   };
@@ -875,12 +778,12 @@ export default function App() {
               </a>
             )}
             <button type="button" className="btn-nav-mobile btn-cta-pulse" onClick={() => openConsultPopup()}>
-              Book ₹{fee}
+              Book FREE Call
             </button>
           </nav>
 
           <button type="button" className="btn-nav btn-cta-pulse" onClick={() => openConsultPopup()}>
-            Book ₹{fee}
+            Book FREE Call
           </button>
         </div>
       </header>
@@ -901,14 +804,14 @@ export default function App() {
             </p>
             <div className="hero-actions">
               <button type="button" className="btn btn-primary btn-cta-pulse" onClick={() => openConsultPopup()}>
-                Book ₹{fee} Consultation →
+                Book FREE Consultation →
               </button>
               <a href="#projects" className="btn btn-outline">
                 See Featured Projects
               </a>
             </div>
             <div className="hero-micro-trust">
-              <span>✓ ₹{fee} 100% adjusted in package</span>
+              <span>✓ 100% FREE consultation</span>
               <span>✓ Same-day WhatsApp demo</span>
               <span>✓ Source code + Report + PPT</span>
             </div>
@@ -955,7 +858,7 @@ export default function App() {
               <div className="video-cta-strip">
                 <span>47-sec overview · Source code, PPT &amp; viva prep</span>
                 <button type="button" className="link-btn" onClick={() => openConsultPopup()}>
-                  Book ₹{fee} Slot →
+                  Book FREE Consultation →
                 </button>
               </div>
             </div>
@@ -1133,7 +1036,7 @@ export default function App() {
             <div className="catalog-quick-links featured-quick-links">
               <a href="#packages">Compare Packages ↓</a>
               <button type="button" className="link-btn" onClick={() => openConsultPopup()}>
-                Book ₹{fee} Consultation →
+                Book FREE Consultation →
               </button>
             </div>
           </div>
@@ -1170,7 +1073,7 @@ export default function App() {
           <div className="section-head-center">
             <div className="eyebrow eyebrow-purple">PACKAGES</div>
             <h2>Choose the support you need</h2>
-            <p className="text-muted">Your ₹{fee} consultation fee is 100% adjusted against whichever package you select.</p>
+            <p className="text-muted">Not sure which one? Book a FREE consultation and our developer will recommend the right package.</p>
           </div>
           <div className="grid-3 packages-grid">
             {SITE_CONFIG.packages.map((pk) => (
@@ -1205,14 +1108,14 @@ export default function App() {
               <div className="eyebrow">TALK TO US</div>
               <h2>Book Your Project Consultation</h2>
               <p className="text-muted">
-                Share your details and reserve a 1-on-1 slot with our developer consultant for ₹{fee}. We&apos;ll walk you
+                Share your details and book a FREE 1-on-1 call with our developer consultant. We&apos;ll walk you
                 through live demos, packages, and training options.
               </p>
 
               <div className="steps-list">
                 {[
                   { n: 1, t: 'Enter your name, WhatsApp & course' },
-                  { n: 2, t: `Pay ₹${fee} securely via Razorpay` },
+                  { n: 2, t: 'Our team calls you on WhatsApp (free)' },
                   { n: 3, t: 'Get instant WhatsApp demo & roadmap' }
                 ].map((s, i) => (
                   <div className={`step-row ${step === 'done' || i === 0 ? 'active' : ''}`} key={s.n}>
@@ -1223,7 +1126,7 @@ export default function App() {
               </div>
 
               <div className="trust-box">
-                <strong>₹{fee} Booking Fee Guarantee:</strong> {SITE_CONFIG.bookingFee.policySummary}{' '}
+                <strong>100% FREE consultation:</strong> no payment, no obligation. Talk to our developer first, decide later.{' '}
                 {waDigits && (
                   <div style={{ marginTop: 8 }}>
                     <a
@@ -1272,7 +1175,7 @@ export default function App() {
             </p>
             <div className="final-cta-actions">
               <button type="button" className="btn btn-primary btn-cta-pulse" onClick={() => openConsultPopup()}>
-                Book ₹{fee} Consultation →
+                Book FREE Consultation →
               </button>
               <a
                 href="/projects"
@@ -1303,12 +1206,12 @@ export default function App() {
               <h1 className="projects-page-title">All 30 final year projects</h1>
               <p className="text-muted">
                 Browse Business Software &amp; CRM, Web &amp; Mobile Apps, and AI &amp; Machine Learning. Filter by
-                category or tech stack, then book a ₹{fee} consultation to shortlist yours.
+                category or tech stack, then book a FREE consultation to shortlist yours.
               </p>
             </div>
             <div className="projects-page-cta-row">
               <button type="button" className="btn btn-primary btn-cta-pulse" onClick={() => openConsultPopup()}>
-                Book ₹{fee} Consultation →
+                Book FREE Consultation →
               </button>
               <button type="button" className="btn btn-outline" onClick={() => goHomeSection('#packages')}>
                 Compare Packages
@@ -1376,7 +1279,7 @@ export default function App() {
               </div>
               <div className="catalog-quick-links">
                 <button type="button" className="link-btn" onClick={() => openConsultPopup()}>
-                  Book ₹{fee} Consultation →
+                  Book FREE Consultation →
                 </button>
               </div>
             </div>
@@ -1434,9 +1337,9 @@ export default function App() {
             <div className="consult-card consult-card-compact">
               <div className="consult-info">
                 <div className="eyebrow">READY TO SHORTLIST?</div>
-                <h2>Book ₹{fee} consultation after browsing</h2>
+                <h2>Book a FREE consultation after browsing</h2>
                 <p className="text-muted">
-                  Same Razorpay booking · fee 100% adjusted in package · WhatsApp demo same day.
+                  100% free · no payment needed · WhatsApp demo same day.
                 </p>
               </div>
               <div className="consult-form-wrap">
@@ -1460,9 +1363,6 @@ export default function App() {
             </button>
             <button type="button" className="footer-link-btn" onClick={() => setPolicyModal('terms')}>
               Terms
-            </button>
-            <button type="button" className="footer-link-btn" onClick={() => setPolicyModal('refund')}>
-              Refund Policy
             </button>
             {waDigits && (
               <a href={whatsappFabHref} target="_blank" rel="noopener noreferrer">
@@ -1502,19 +1402,19 @@ export default function App() {
         <div className="mobile-sticky-cta">
           <div className="mobile-sticky-copy">
             <strong>Book consultation</strong>
-            <span>₹{fee} · adjusted in package</span>
+            <span>100% FREE · no payment</span>
           </div>
           <button
             type="button"
             className="btn btn-primary btn-cta-pulse mobile-sticky-btn"
             onClick={() => openConsultPopup()}
           >
-            Book ₹{fee} →
+            Book FREE →
           </button>
         </div>
       )}
 
-      {/* BOOK ₹11 CONSULTATION POPUP MODAL */}
+      {/* FREE CONSULTATION POPUP MODAL */}
       {consultModalOpen && (
         <div
           id="consult-modal"
@@ -1541,11 +1441,10 @@ export default function App() {
             {step !== 'done' && (
               <>
                 <h3 id="consult-modal-title" className="popup-head-title">
-                  Book Your Project Consultation
+                  Book Your FREE Project Consultation
                 </h3>
                 <p className="popup-head-sub">
-                  1-on-1 developer demo, project shortlisting &amp; roadmap tailored for your degree. ₹{fee} booking fee is
-                  100% adjusted in your package.
+                  1-on-1 developer demo, project shortlisting &amp; roadmap tailored for your degree. <strong>100% FREE, no payment needed.</strong>
                 </p>
               </>
             )}
@@ -1621,7 +1520,7 @@ export default function App() {
                 className="btn btn-primary btn-full"
                 onClick={() => openConsultPopup({ project: selectedProjectModal.t })}
               >
-                Enquire &amp; Book ₹{fee} Slot →
+                Enquire &amp; Book FREE Consultation →
               </button>
             </div>
           </div>

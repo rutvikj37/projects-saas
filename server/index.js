@@ -111,9 +111,9 @@ async function notifyBookingPaid(record) {
   if (resendKey && alertTo) {
     const utmSummary = record.tracking?.utm_campaign || record.tracking?.utm_source || 'Direct';
     const html = `
-      <h2>New ₹11 Project Consultation Booking Paid</h2>
+      <h2>${record.status === 'free' ? 'New FREE Project Consultation Request' : 'New ₹11 Project Consultation Booking Paid'}</h2>
       <p><strong>Inquiry ID:</strong> ${escapeHtml(record.inquiry_id)}<br/>
-      <strong>Payment ID:</strong> ${escapeHtml(record.payment_id)}</p>
+      <strong>Payment ID:</strong> ${escapeHtml(record.payment_id || 'Free consultation')}</p>
       <table cellpadding="6" cellspacing="0" border="1" style="border-collapse:collapse;font-family:sans-serif">
         <tr><td><b>Student Name</b></td><td>${escapeHtml(record.name)}</td></tr>
         <tr><td><b>WhatsApp / Mobile</b></td><td>${escapeHtml(record.phone)} ${waLink ? `(<a href="${waLink}">Open WhatsApp</a>)` : ''}</td></tr>
@@ -415,6 +415,100 @@ async function handlePaymentEvent(req, res) {
   return sendJson(res, 200, { ok: true });
 }
 
+const freeLeadHits = new Map(); // ip -> [timestamps], simple spam guard
+
+/** Free consultation request: saves the lead (status "free"), alerts the team and sends a Meta Lead event. */
+async function handleFreeConsultation(req, res) {
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch (err) {
+    return sendJson(res, 400, { ok: false, error: err.message });
+  }
+
+  const ip = clientIp(req);
+  const now = Date.now();
+  const hits = (freeLeadHits.get(ip) || []).filter((t) => now - t < 60 * 60 * 1000);
+  if (hits.length >= 10) {
+    return sendJson(res, 429, { ok: false, error: 'Too many requests. Please WhatsApp us instead.' });
+  }
+
+  const name = String(body.name || '').trim().slice(0, 80);
+  const phone = String(body.phone || '').trim().slice(0, 20);
+  const course = String(body.course || '').trim().slice(0, 60);
+  const budget = String(body.budget || '').trim().slice(0, 60) || 'Not Decided Yet';
+  const project = String(body.project || '').trim().slice(0, 160) || 'Not sure yet – help me choose';
+  const selectedPackage = String(body.selected_package || '').trim().slice(0, 80);
+  const tracking = body.tracking && typeof body.tracking === 'object' ? body.tracking : {};
+  const userAgent = String(body.user_agent || req.headers['user-agent'] || '').slice(0, 400);
+  const sourceUrl = String(body.event_source_url || '').slice(0, 500);
+  const digits = phone.replace(/\D+/g, '');
+
+  if (name.length < 2) return sendJson(res, 422, { ok: false, error: 'Full name is required (min 2 characters).' });
+  if (!(digits.length === 10 || (digits.length === 12 && digits.startsWith('91')))) {
+    return sendJson(res, 422, { ok: false, error: 'Please enter a valid 10-digit mobile / WhatsApp number.' });
+  }
+  if (!course) return sendJson(res, 422, { ok: false, error: 'Please select your course.' });
+
+  hits.push(now);
+  freeLeadHits.set(ip, hits);
+
+  const records = readBookings();
+  // Same number again within 24h: update that lead instead of creating a duplicate
+  const last10 = digits.slice(-10);
+  const existing = Object.values(records).find(
+    (r) => r.status === 'free' && String(r.phone || '').replace(/\D+/g, '').slice(-10) === last10 && now - new Date(r.created_at).getTime() < 86400000
+  );
+  const inquiryId = existing ? existing.inquiry_id : 'FYP-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  const record = {
+    ...(existing || {}),
+    inquiry_id: inquiryId,
+    order_id: null,
+    payment_id: null,
+    amount_paise: 0,
+    currency: BOOKING_CURRENCY,
+    status: 'free',
+    name,
+    phone,
+    course,
+    budget,
+    project,
+    selected_package: selectedPackage,
+    tracking: {
+      utm_source: String(tracking.utm_source || '').slice(0, 120),
+      utm_medium: String(tracking.utm_medium || '').slice(0, 120),
+      utm_campaign: String(tracking.utm_campaign || '').slice(0, 120),
+      utm_content: String(tracking.utm_content || '').slice(0, 120),
+      fbclid: String(tracking.fbclid || '').slice(0, 300),
+      fbc: String(tracking.fbc || '').slice(0, 200),
+      fbp: String(tracking.fbp || '').slice(0, 200),
+      landing_page: String(tracking.landing_page || '').slice(0, 40),
+      variant: String(tracking.variant || '').slice(0, 40),
+      referrer: String(tracking.referrer || '').slice(0, 300)
+    },
+    client: { ip, user_agent: userAgent, source_url: sourceUrl },
+    created_at: existing?.created_at || new Date().toISOString(),
+    paid_at: null,
+    submissions: (existing?.submissions || 0) + 1
+  };
+  records[inquiryId] = record;
+  writeBookings(records);
+  statsCache.at = 0;
+
+  if (!existing) {
+    notifyBookingPaid(record);
+    sendMetaEvent('Lead', record, {
+      eventId: inquiryId,
+      ip,
+      userAgent,
+      sourceUrl,
+      customData: { content_name: 'Free Consultation', content_category: course }
+    });
+  }
+
+  return sendJson(res, 200, { ok: true, inquiry_id: inquiryId });
+}
+
 let statsCache = { at: 0, data: null };
 
 /** Real numbers for social proof on the landing page (cached 5 minutes). */
@@ -422,7 +516,7 @@ function handlePublicStats(req, res) {
   const now = Date.now();
   if (!statsCache.data || now - statsCache.at > 5 * 60 * 1000) {
     const weekAgo = now - 7 * 86400000;
-    const paid = Object.values(readBookings()).filter((r) => r.status === 'paid');
+    const paid = Object.values(readBookings()).filter((r) => r.status === 'paid' || r.status === 'free');
     statsCache = {
       at: now,
       data: {
@@ -609,8 +703,9 @@ function handleAdminBookings(req, res, searchParams) {
     return res.end(rows.join('\n'));
   }
 
-  const paidCount = list.filter((r) => r.status === 'paid').length;
-  const byLeadStatus = Object.fromEntries(LEAD_STATUSES.map((st) => [st, list.filter((r) => r.status === 'paid' && r.lead_status === st).length]));
+  const isLead = (r) => r.status === 'paid' || r.status === 'free';
+  const paidCount = list.filter(isLead).length;
+  const byLeadStatus = Object.fromEntries(LEAD_STATUSES.map((st) => [st, list.filter((r) => isLead(r) && r.lead_status === st).length]));
   return sendJson(res, 200, {
     ok: true,
     summary: { total: list.length, paid: paidCount, pending: list.length - paidCount, by_lead_status: byLeadStatus },
@@ -624,6 +719,9 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && urlPath === '/api/health') {
     return sendJson(res, 200, { ok: true, service: 'projects-saas-api' });
+  }
+  if (req.method === 'POST' && urlPath === '/api/free-consultation') {
+    return handleFreeConsultation(req, res);
   }
   if (req.method === 'POST' && urlPath === '/api/create-order') {
     return handleCreateOrder(req, res);

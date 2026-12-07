@@ -3,10 +3,9 @@ import { SITE_CONFIG } from '../config.js';
 import { CATALOG_DATA } from '../data/catalogData.js';
 import { pickVariant } from './variants.js';
 
-const FEE = SITE_CONFIG.bookingFee.amountInr;
 const BRAND = SITE_CONFIG.brandName;
 const WA_DIGITS = (SITE_CONFIG.contact.whatsappNumber || '').replace(/\D/g, '');
-const PAY_LABEL = `Pay ₹${FEE} & Book Consultation →`;
+const CTA_LABEL = 'Book FREE Consultation →';
 const PROOF = SITE_CONFIG.realProof || {};
 const HERO_VIDEO = PROOF.heroVideo || '/assets/college-project-ad.mp4';
 const HERO_POSTER = PROOF.heroPoster || '/assets/video-poster.jpg';
@@ -85,23 +84,6 @@ function setPixelUserData(phoneDigits, name) {
   }
 }
 
-function loadRazorpay() {
-  if (typeof window.Razorpay === 'function') return Promise.resolve(true);
-  if (window.__rzpLoading) return window.__rzpLoading;
-  window.__rzpLoading = new Promise((resolve) => {
-    const s = document.createElement('script');
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    s.async = true;
-    s.onload = () => resolve(typeof window.Razorpay === 'function');
-    s.onerror = () => {
-      window.__rzpLoading = null;
-      resolve(false);
-    };
-    document.head.appendChild(s);
-  });
-  return window.__rzpLoading;
-}
-
 /* ---------------- Small UI pieces ---------------- */
 
 function Check() {
@@ -124,7 +106,7 @@ function Stars() {
 function CtaButton({ onClick, children, className = '' }) {
   return (
     <button type="button" className={`lp-btn lp-btn-primary ${className}`} onClick={onClick}>
-      {children || PAY_LABEL}
+      {children || CTA_LABEL}
     </button>
   );
 }
@@ -132,46 +114,19 @@ function CtaButton({ onClick, children, className = '' }) {
 function TrustLine() {
   return (
     <p className="lp-trust-line">
-      🔒 Secure UPI / Card via Razorpay · ₹{FEE} adjusted in your package · Refund if we can't help
+      ✅ 100% FREE · No payment needed · Our team calls you on WhatsApp
     </p>
   );
 }
 
 /* ---------------- Booking sheet ---------------- */
 
-/** Razorpay Checkout: show UPI (GPay / PhonePe / Paytm) as the first block, other methods below. */
-const RZP_UPI_FIRST = {
-  display: {
-    blocks: {
-      upi: { name: 'Pay with UPI (GPay · PhonePe · Paytm)', instruments: [{ method: 'upi' }] }
-    },
-    sequence: ['block.upi'],
-    preferences: { show_default_blocks: true }
-  }
-};
-
-function reportPaymentEvent(order, event, reason) {
-  if (!order) return;
-  fetch('/api/payment-event', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ inquiry_id: order.inquiry_id, order_id: order.order_id, event, reason: reason || '' }),
-    keepalive: true
-  }).catch(() => {});
-}
-
 function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) {
-  const [step, setStep] = useState('course'); // course | details | failed | done
+  const [step, setStep] = useState('course'); // course | details | done
   const [form, setForm] = useState({ name: '', phone: '', course: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [busyLabel, setBusyLabel] = useState('');
-  const [failReason, setFailReason] = useState('');
   const nameRef = useRef(null);
-  const leadSentRef = useRef(false);
-  const orderRef = useRef(null); // Razorpay order is reused on retry, so one student = one lead
-  const orderKeyRef = useRef('');
-  const failRef = useRef('');
 
   useEffect(() => {
     if (open && step === 'details') setTimeout(() => nameRef.current?.focus(), 150);
@@ -179,7 +134,7 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
 
   useEffect(() => {
     if (!open) return;
-    const canClose = !busy && step !== 'done';
+    const canClose = !busy;
     const onKey = (e) => e.key === 'Escape' && canClose && onClose();
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -187,7 +142,7 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
-  }, [open, busy, step, onClose]);
+  }, [open, busy, onClose]);
 
   if (!open) return null;
 
@@ -200,130 +155,48 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
     setForm((f) => ({ ...f, course: c }));
     setError('');
     setStep('details');
-    track('CustomizeProduct', { content_name: 'Consultation', content_category: c });
+    track('CustomizeProduct', { content_name: 'Free Consultation', content_category: c });
   }
 
-  function handleDetailsSubmit(e) {
+  async function handleDetailsSubmit(e) {
     e.preventDefault();
     const name = form.name.trim();
     if (name.length < 2) return setError('Please enter your full name.');
     if (phoneDigits.length !== 10) return setError('Please enter a valid 10-digit WhatsApp number.');
     setError('');
     setPixelUserData(phoneDigits, name);
-    if (!leadSentRef.current) {
-      leadSentRef.current = true;
-      track('Lead', { content_name: 'Consultation', content_category: form.course, value: FEE, currency: 'INR' });
-    }
-    startPayment();
-  }
-
-  async function startPayment() {
-    const name = form.name.trim();
     setBusy(true);
-    setBusyLabel('Opening secure payment…');
-    setFailReason('');
-    failRef.current = '';
-
-    const stop = (msg) => {
-      if (msg) setError(msg);
-      setBusy(false);
-      setBusyLabel('');
-    };
-
-    const sdkReady = await loadRazorpay();
-    if (!sdkReady) return stop('Payment could not load. Please check your internet and try again.');
-
     try {
-      // Reuse the same order on retry unless the student changed their details
-      const orderKey = `${name}|${phoneDigits}|${form.course}`;
-      if (!orderRef.current || orderKeyRef.current !== orderKey) {
-        const orderRes = await fetch('/api/create-order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name,
-            phone: phoneDigits,
-            course: form.course,
-            project: 'Not sure yet – help me choose',
-            selected_package: '',
-            tracking: { ...trackingRef.current, fbp: readCookie('_fbp') || trackingRef.current.fbp, variant: variantKey }
-          })
-        });
-        const orderData = await orderRes.json().catch(() => ({}));
-        if (!orderRes.ok || !orderData.ok) throw new Error(orderData.error || 'Unable to start payment.');
-        orderRef.current = orderData;
-        orderKeyRef.current = orderKey;
-      }
-      const order = orderRef.current;
-
-      track('AddPaymentInfo', { value: FEE, currency: 'INR' });
-
-      let paid = false;
-      const rzp = new window.Razorpay({
-        key: order.key_id,
-        amount: order.amount,
-        currency: order.currency || 'INR',
-        name: BRAND,
-        description: `₹${FEE} Project Consultation (adjusted in package)`,
-        order_id: order.order_id,
-        prefill: { name, contact: `+91${phoneDigits}`, method: 'upi' },
-        notes: { inquiry_id: order.inquiry_id, course: form.course, source: 'meta-lp' },
-        config: RZP_UPI_FIRST,
-        theme: { color: '#2F5BFF' },
-        modal: {
-          confirm_close: false,
-          ondismiss: () => {
-            if (paid) return;
-            reportPaymentEvent(order, failRef.current ? 'failed' : 'dismissed', failRef.current);
-            setFailReason(failRef.current);
-            setStep('failed');
-            stop('');
-          }
-        },
-        handler: async (response) => {
-          paid = true;
-          setBusyLabel('Confirming payment…');
-          try {
-            const verifyRes = await fetch('/api/verify-payment', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                inquiry_id: order.inquiry_id,
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                user_agent: navigator.userAgent,
-                event_source_url: window.location.href
-              })
-            });
-            const verifyData = await verifyRes.json().catch(() => ({}));
-            if (!verifyRes.ok || !verifyData.ok) throw new Error(verifyData.error || 'Payment verification failed.');
-            // Same eventID as the server-side Conversions API event → Meta counts it once
-            track('Purchase', { value: FEE, currency: 'INR', content_name: 'Consultation', content_category: form.course }, verifyData.inquiry_id);
-            setStep('done');
-            stop('');
-          } catch (err) {
-            setFailReason(err.message);
-            setStep('failed');
-            stop('');
-          }
-        }
+      const res = await fetch('/api/free-consultation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          phone: phoneDigits,
+          course: form.course,
+          project: 'Not sure yet – help me choose',
+          selected_package: '',
+          tracking: { ...trackingRef.current, fbp: readCookie('_fbp') || trackingRef.current.fbp, variant: variantKey },
+          user_agent: navigator.userAgent,
+          event_source_url: window.location.href
+        })
       });
-      // Razorpay keeps its window open after a failed attempt so the student can retry there;
-      // remember the reason and show our screen only when they close it.
-      rzp.on('payment.failed', (resp) => {
-        failRef.current = resp?.error?.description || 'Payment failed';
-      });
-      rzp.open();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+      // Same eventID as the server-side Conversions API Lead event → Meta counts it once
+      track('Lead', { content_name: 'Free Consultation', content_category: form.course }, data.inquiry_id);
+      setStep('done');
     } catch (err) {
-      stop(err.message);
+      setError(err.message);
+    } finally {
+      setBusy(false);
     }
   }
 
   const stepIndex = step === 'course' ? 0 : 1;
 
   return (
-    <div className="lp-sheet-backdrop" onClick={() => !busy && step !== 'done' && onClose()}>
+    <div className="lp-sheet-backdrop" onClick={() => !busy && onClose()}>
       <div
         className="lp-sheet"
         role="dialog"
@@ -331,16 +204,14 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
         aria-labelledby="lp-sheet-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {step !== 'done' && (
-          <button type="button" className="lp-sheet-close" aria-label="Close" onClick={onClose} disabled={busy}>
-            ×
-          </button>
-        )}
+        <button type="button" className="lp-sheet-close" aria-label="Close" onClick={onClose} disabled={busy}>
+          ×
+        </button>
 
         {(step === 'course' || step === 'details') && (
           <ol className="lp-progress" aria-label="Booking steps">
             <li className={stepIndex === 0 ? 'active' : 'done'}>1. Your course</li>
-            <li className={stepIndex === 1 ? 'active' : ''}>2. Pay ₹{FEE}</li>
+            <li className={stepIndex === 1 ? 'active' : ''}>2. Your number</li>
             <li>3. Team calls you</li>
           </ol>
         )}
@@ -350,7 +221,7 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
             <h2 id="lp-sheet-title" className="lp-sheet-title">
               Which course are you in?
             </h2>
-            <p className="lp-sheet-sub">Tap one. We'll match the right project for you.</p>
+            <p className="lp-sheet-sub">Tap one. Your consultation is 100% FREE.</p>
             <div className="lp-course-grid">
               {CATALOG_DATA.courses.map((c) => (
                 <button type="button" key={c} className="lp-course-btn" onClick={() => pickCourse(c)}>
@@ -370,7 +241,7 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
             <h2 id="lp-sheet-title" className="lp-sheet-title">
               Where should our team call you?
             </h2>
-            <p className="lp-sheet-sub">Our team will call you on WhatsApp right after you book.</p>
+            <p className="lp-sheet-sub">Free consultation. Our team will call you on WhatsApp soon.</p>
 
             <label className="lp-field">
               <span>Full name</span>
@@ -407,40 +278,12 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
             )}
 
             <button type="submit" className="lp-btn lp-btn-primary lp-btn-block" disabled={busy}>
-              {busy ? busyLabel : PAY_LABEL}
+              {busy ? 'Booking…' : 'Get FREE Consultation →'}
             </button>
             <p className="lp-sheet-fine">
-              🔒 Pay in one tap with UPI (GPay · PhonePe · Paytm) or card via Razorpay. ₹{FEE} is 100% adjusted in your
-              package, or refunded if we can't match your requirement.
+              ✅ 100% free. No payment, no obligation. We only use your number to call you about your project.
             </p>
           </form>
-        )}
-
-        {step === 'failed' && (
-          <div className="lp-failed">
-            <div className="lp-done-icon" aria-hidden="true">
-              ⚠️
-            </div>
-            <h2 id="lp-sheet-title" className="lp-sheet-title">
-              Payment didn't go through
-            </h2>
-            {failReason && <p className="lp-fail-reason">{failReason}</p>}
-            <p className="lp-sheet-sub">Try again with UPI. It takes about 10 seconds.</p>
-            {error && (
-              <div className="lp-error" role="alert">
-                {error}
-              </div>
-            )}
-            <button type="button" className="lp-btn lp-btn-primary lp-btn-block" disabled={busy} onClick={startPayment}>
-              {busy ? busyLabel : `Try again with UPI · ₹${FEE} →`}
-            </button>
-            <p className="lp-still-call">
-              📞 Don't worry, our team will still call you on <strong>+91 {phoneDigits}</strong> to help.
-            </p>
-            <button type="button" className="lp-link-btn" onClick={() => setStep('details')} disabled={busy}>
-              Change my details
-            </button>
-          </div>
         )}
 
         {step === 'done' && (
@@ -449,7 +292,7 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
               ✅
             </div>
             <h2 id="lp-sheet-title" className="lp-sheet-title">
-              Thank you for your payment!
+              Thank you! Your free consultation is booked.
             </h2>
             <p className="lp-done-msg">Our team will call you and guide you.</p>
             <button type="button" className="lp-link-btn" onClick={onClose}>
@@ -486,10 +329,6 @@ export default function LandingPage() {
   useEffect(() => {
     trackingRef.current = readTracking();
     initPixel();
-    // Warm up Razorpay once the page is idle so the payment sheet opens instantly on tap
-    const warm = () => loadRazorpay();
-    if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 4000 });
-    else setTimeout(warm, 2500);
     // Real social proof: only shown once the weekly count is meaningful
     fetch('/api/public-stats')
       .then((r) => (r.ok ? r.json() : null))
@@ -522,7 +361,7 @@ export default function LandingPage() {
 
   function openBooking(source) {
     setSheetOpen(true);
-    track('InitiateCheckout', { value: FEE, currency: 'INR', content_name: `Consultation – ${source}` });
+    track('InitiateCheckout', { content_name: `Free Consultation – ${source}` });
   }
 
   return (
@@ -556,6 +395,13 @@ export default function LandingPage() {
                 <li><Check /> Project report, synopsis & viva PPT</li>
                 <li><Check /> Developer explains every module 1-on-1</li>
               </ul>
+
+              <div className="lp-free-banner">
+                <span className="lp-free-tag">FREE</span>
+                <span>
+                  <strong>Free consultation with a developer.</strong> No payment needed.
+                </span>
+              </div>
 
               <div ref={heroCtaRef} className="lp-hero-cta">
                 <CtaButton onClick={() => openBooking('hero')} className="lp-btn-pulse" />
@@ -621,15 +467,15 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* WHAT YOU GET IN ₹11 */}
+        {/* WHAT YOU GET IN THE FREE CONSULTATION */}
         <section className="lp-section lp-section-tint">
           <div className="lp-wrap lp-narrow">
-            <h2 className="lp-h2">What you get in the ₹{FEE} consultation</h2>
+            <h2 className="lp-h2">What you get in the FREE consultation</h2>
             <div className="lp-get-grid">
-              <div className="lp-get"><span>👨‍💻</span><h3>1-on-1 call with a developer</h3><p>15–20 min on WhatsApp, right after you book.</p></div>
+              <div className="lp-get"><span>👨‍💻</span><h3>1-on-1 call with a developer</h3><p>15–20 min on WhatsApp. Free, no payment needed.</p></div>
               <div className="lp-get"><span>🎯</span><h3>The right project for you</h3><p>Matched to your course, college rules and tech stack.</p></div>
               <div className="lp-get"><span>🖥️</span><h3>Live project demo</h3><p>See the exact project working before you decide.</p></div>
-              <div className="lp-get"><span>💰</span><h3>Clear price, no pressure</h3><p>₹{FEE} is adjusted in your package, or refunded if we can't help.</p></div>
+              <div className="lp-get"><span>💰</span><h3>Clear price, no pressure</h3><p>Consultation is free. You decide only after seeing the demo.</p></div>
             </div>
             <div className="lp-center">
               <CtaButton onClick={() => openBooking('value')} />
@@ -735,7 +581,7 @@ export default function LandingPage() {
           <div className="lp-wrap lp-narrow">
             <h2 className="lp-h2 lp-center-text">How it works</h2>
             <ol className="lp-steps">
-              <li><b>1</b><div><h3>Pay ₹{FEE} to book</h3><p>Quick UPI payment. Takes 30 seconds.</p></div></li>
+              <li><b>1</b><div><h3>Book your FREE consultation</h3><p>Just your course, name and WhatsApp number. Takes 20 seconds.</p></div></li>
               <li><b>2</b><div><h3>Our team calls you</h3><p>We connect with you on WhatsApp soon after booking.</p></div></li>
               <li><b>3</b><div><h3>Talk to our developer</h3><p>Get your project matched, see the demo, get the exact price.</p></div></li>
               <li><b>4</b><div><h3>Get your project in 24–72 hrs</h3><p>Set up on your laptop with code, report, PPT and viva prep.</p></div></li>
@@ -789,10 +635,10 @@ export default function LandingPage() {
         <section className="lp-final" ref={finalCtaRef}>
           <div className="lp-wrap lp-narrow lp-center-text">
             <h2>Don't wait until the night before submission.</h2>
-            <p>Book a ₹{FEE} call today and know exactly which project you'll submit and what it costs.</p>
+            <p>Book a FREE call today and know exactly which project you'll submit and what it costs.</p>
             <CtaButton onClick={() => openBooking('final')} className="lp-btn-light" />
             <div className="lp-guarantee">
-              🛡️ <strong>No-risk promise:</strong> if we can't match a suitable project for your college, your ₹{FEE} is refunded.
+              🎁 <strong>100% free consultation.</strong> No payment, no obligation. Talk to a developer first, decide later.
             </div>
           </div>
         </section>
@@ -804,17 +650,12 @@ export default function LandingPage() {
             © {new Date().getFullYear()} {BRAND} · {SITE_CONFIG.contact.email}
           </p>
           <button type="button" className="lp-link-btn" onClick={() => setPolicyOpen((v) => !v)}>
-            Privacy & refund policy
+            Privacy policy
           </button>
           {policyOpen && (
             <div className="lp-policy">
               <p>
-                We use your name, WhatsApp number and course only to schedule your consultation. We never sell your number. Payments are
-                processed by Razorpay.
-              </p>
-              <p>
-                The ₹{FEE} booking fee is 100% adjusted in any package you choose. If we can't match a suitable project, email{' '}
-                {SITE_CONFIG.contact.email} or WhatsApp {SITE_CONFIG.contact.whatsappDisplay} for a full refund within 5–7 business days.
+                We use your name, WhatsApp number and course only to schedule your consultation. We never sell your number.
               </p>
             </div>
           )}
@@ -824,11 +665,11 @@ export default function LandingPage() {
       {/* Sticky mobile CTA */}
       <div className={`lp-sticky ${showSticky && !sheetOpen ? 'show' : ''}`} aria-hidden={!showSticky}>
         <div className="lp-sticky-text">
-          <strong>₹{FEE} Consultation</strong>
-          <span>Adjusted in package</span>
+          <strong>FREE Consultation</strong>
+          <span>No payment needed</span>
         </div>
         <button type="button" className="lp-btn lp-btn-primary" onClick={() => openBooking('sticky')} tabIndex={showSticky ? 0 : -1}>
-          Pay & Book →
+          Book FREE →
         </button>
       </div>
 

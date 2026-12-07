@@ -1113,3 +1113,28 @@ button {
     padding-bottom: 22px;
   }
 }
+
+/* Free consultation highlight */
+.lp-free-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ecfdf3;
+  border: 1.5px solid #86efac;
+  color: #14532d;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.lp-free-tag {
+  flex-shrink: 0;
+  background: #16a34a;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  padding: 4px 9px;
+  border-radius: 8px;
+}

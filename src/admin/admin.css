@@ -542,3 +542,8 @@ h3 {
     flex-wrap: wrap;
   }
 }
+
+.lx-pay-free {
+  background: #dcfce7;
+  color: #15803d;
+}

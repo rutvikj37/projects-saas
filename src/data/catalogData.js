@@ -58,7 +58,7 @@ export const CATALOG_DATA = {
   ],
 
   workflow: [
-    { step: '01', title: 'Book Consultation (₹11)', desc: 'Share your course, tech preference, and deadline. Confirm for ₹11 (100% adjustable).' },
+    { step: '01', title: 'Book FREE Consultation', desc: 'Share your course, tech preference, and deadline. No payment needed.' },
     { step: '02', title: 'Project Demo & Selection', desc: 'Our consultant demonstrates matching projects and locks your title & tech stack.' },
     { step: '03', title: 'Code, Setup & Docs', desc: 'Receive full source code, database files, synopsis, report, and PPT within 24–72 hrs.' },
     { step: '04', title: 'Live Training & Viva Prep', desc: 'Understand every module with your developer and practice mock viva Q&A.' }
@@ -400,8 +400,8 @@ export const CATALOG_DATA = {
       a: 'BCA, MCA, B.Tech, BE, BSc IT, MSc IT, Diploma IT, and other computer-science or engineering students.'
     },
     {
-      q: 'Why is there a ₹11 consultation booking fee?',
-      a: 'The nominal ₹11 fee confirms serious enquiries and reserves a 1-on-1 slot with a senior developer. It is 100% adjusted against your package price (or refunded if we cannot match your requirement).'
+      q: 'Is the consultation really free?',
+      a: 'Yes. The 1-on-1 consultation with our developer is 100% free, with no payment and no obligation. You see the project demo and the exact price first, and pay only if you choose a package.'
     },
     {
       q: 'Do you give complete source code and setup help?',

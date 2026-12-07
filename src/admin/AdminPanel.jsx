@@ -41,6 +41,9 @@ function isTodayIST(iso) {
   return f(new Date(iso)) === f(new Date());
 }
 
+/** A real lead: booked the free consultation, or paid ₹11 under the old paid flow. */
+const isLead = (b) => b.status === 'free' || b.status === 'paid';
+
 function waNumber(phone) {
   const d = String(phone || '').replace(/\D/g, '');
   return d.length === 10 ? `91${d}` : d;
@@ -49,8 +52,8 @@ function waNumber(phone) {
 function waLink(lead) {
   const first = String(lead.name || '').trim().split(/\s+/)[0] || '';
   const msg =
-    lead.status === 'paid'
-      ? `Hi ${first}, this is the ${BRAND} team. Thank you for booking the ₹11 final year project consultation (ID ${lead.inquiry_id}). Is now a good time to talk about your ${lead.course} project?`
+    isLead(lead)
+      ? `Hi ${first}, this is the ${BRAND} team. Thank you for booking the free final year project consultation (ID ${lead.inquiry_id}). Is now a good time to talk about your ${lead.course} project?`
       : `Hi ${first}, this is the ${BRAND} team. You started booking a final year project consultation for ${lead.course}. Can I help you complete it or answer any questions?`;
   return `https://wa.me/${waNumber(lead.phone)}?text=${encodeURIComponent(msg)}`;
 }
@@ -127,10 +130,11 @@ function LeadDetails({ lead }) {
       ]
     },
     {
-      title: 'Booking & payment',
+      title: 'Booking',
       rows: [
         ['Booking ID', lead.inquiry_id],
-        ['Payment', lead.status === 'paid' ? `Paid ₹${(lead.amount_paise || 1100) / 100}` : 'Not paid'],
+        ['Type', lead.status === 'free' ? 'FREE consultation' : lead.status === 'paid' ? `Paid ₹${(lead.amount_paise || 1100) / 100}` : 'Old ₹11 flow, not paid'],
+        ['Times submitted', lead.submissions > 1 ? String(lead.submissions) : ''],
         ['Payment ID', lead.payment_id],
         ['Razorpay order ID', lead.order_id],
         ['Form filled at', fmtDate(lead.created_at)],
@@ -196,7 +200,7 @@ function LeadCard({ lead, onUpdate }) {
   }
 
   return (
-    <article className={`lx-lead ${lead.status === 'paid' && lead.lead_status === 'new' ? 'is-new' : ''}`}>
+    <article className={`lx-lead ${isLead(lead) && lead.lead_status === 'new' ? 'is-new' : ''}`}>
       <div className="lx-lead-top">
         <div className="lx-lead-who">
           <h3>{lead.name}</h3>
@@ -208,7 +212,9 @@ function LeadCard({ lead, onUpdate }) {
           </div>
         </div>
         <div className="lx-lead-right">
-          {lead.status === 'paid' ? (
+          {lead.status === 'free' ? (
+            <span className="lx-pay lx-pay-free">FREE consult</span>
+          ) : lead.status === 'paid' ? (
             <span className="lx-pay lx-pay-ok">₹{(lead.amount_paise || 1100) / 100} paid</span>
           ) : (
             <span className="lx-pay lx-pay-no">Not paid</span>
@@ -221,7 +227,7 @@ function LeadCard({ lead, onUpdate }) {
 
       <LeadDetails lead={lead} />
 
-      {lead.status !== 'paid' && (
+      {!isLead(lead) && (
         <div className="lx-attempt">
           {lead.last_payment_event
             ? lead.last_payment_event.event === 'failed'
@@ -308,7 +314,7 @@ export default function AdminPanel() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState('paid'); // paid | unpaid | all
+  const [tab, setTab] = useState('paid'); // paid (= leads) | unpaid | all
   const [statusFilter, setStatusFilter] = useState('');
   const [courseFilter, setCourseFilter] = useState('');
   const [q, setQ] = useState('');
@@ -358,7 +364,7 @@ export default function AdminPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Auto-refresh every 60s so new paid leads show up without reloading
+  // Auto-refresh every 60s so new leads show up without reloading
   useEffect(() => {
     if (!data) return;
     const t = setInterval(() => load(key, { quiet: true }), 60000);
@@ -417,7 +423,7 @@ export default function AdminPanel() {
   const bookings = data?.bookings || [];
 
   const stats = useMemo(() => {
-    const paid = bookings.filter((b) => b.status === 'paid');
+    const paid = bookings.filter(isLead);
     return {
       today: paid.filter((b) => isTodayIST(b.paid_at || b.created_at)).length,
       paid: paid.length,
@@ -432,8 +438,8 @@ export default function AdminPanel() {
   const visible = useMemo(() => {
     const term = q.trim().toLowerCase();
     return bookings.filter((b) => {
-      if (tab === 'paid' && b.status !== 'paid') return false;
-      if (tab === 'unpaid' && b.status === 'paid') return false;
+      if (tab === 'paid' && !isLead(b)) return false;
+      if (tab === 'unpaid' && isLead(b)) return false;
       if (statusFilter && b.lead_status !== statusFilter) return false;
       if (courseFilter && b.course !== courseFilter) return false;
       if (!term) return true;
@@ -479,7 +485,7 @@ export default function AdminPanel() {
         <section className="lx-stats">
           <div className="lx-stat">
             <strong>{stats.today}</strong>
-            <span>Paid today</span>
+            <span>Leads today</span>
           </div>
           <div className="lx-stat lx-stat-hot">
             <strong>{stats.newLeads}</strong>
@@ -487,7 +493,7 @@ export default function AdminPanel() {
           </div>
           <div className="lx-stat">
             <strong>{stats.paid}</strong>
-            <span>Total paid leads</span>
+            <span>Total leads</span>
           </div>
           <div className="lx-stat">
             <strong>{stats.converted}</strong>
@@ -495,15 +501,15 @@ export default function AdminPanel() {
           </div>
           <div className="lx-stat">
             <strong>{stats.unpaid}</strong>
-            <span>Filled form, not paid</span>
+            <span>Old ₹11 flow, not paid</span>
           </div>
         </section>
 
         <section className="lx-toolbar">
           <div className="lx-tabs" role="tablist">
             {[
-              ['paid', `Paid (${stats.paid})`],
-              ['unpaid', `Not paid (${stats.unpaid})`],
+              ['paid', `Leads (${stats.paid})`],
+              ['unpaid', `Old unpaid (${stats.unpaid})`],
               ['all', `All (${bookings.length})`]
             ].map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k}
@@ -537,9 +543,9 @@ export default function AdminPanel() {
                 : q || statusFilter || courseFilter
                   ? 'No leads match these filters.'
                   : tab === 'paid'
-                    ? `No paid leads yet.${stats.unpaid ? ` ${stats.unpaid} filled the form but didn't pay: see the "Not paid" tab.` : ''}`
+                    ? 'No leads yet. Free consultation requests will appear here.'
                     : tab === 'unpaid'
-                      ? 'Everyone who filled the form has paid.'
+                      ? 'No unpaid entries from the old ₹11 flow.'
                       : 'No leads yet.'}
             </div>
           ) : (

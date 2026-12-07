@@ -3,7 +3,7 @@ export const SITE_CONFIG = {
   logoText: 'T',
   logoImageUrl: '/apple-touch-icon.png',
   tagline: 'Final year projects, developer training & internships',
-  metaPixelId: '', // Optional: paste your Meta Pixel ID (e.g. '123456789012345') to auto-track PageView, InitiateCheckout & ₹11 Purchase
+  metaPixelId: '', // Optional: paste your Meta Pixel ID (e.g. '123456789012345') to auto-track PageView, InitiateCheckout & Lead
 
   contact: {
     whatsappNumber: '919227048595',
@@ -76,7 +76,7 @@ export const SITE_CONFIG = {
 
   /**
    * Meta landing page (/lp/) settings.
-   * liveStatsMinToShow: "X students booked this week" (real count from paid bookings) only shows once X reaches this number.
+   * liveStatsMinToShow: "X students booked this week" (real count of consultation bookings) only shows once X reaches this number.
    */
   landing: {
     liveStatsMinToShow: 10
@@ -143,7 +143,7 @@ export const SITE_CONFIG = {
       sample: false,
       rating: 5,
       quote:
-        '"Paid ₹11 first just to see the demo, and the consultant matched the exact PHP & MySQL project our faculty approved. The ₹11 got adjusted in my package right away."',
+        '"Booked the free consultation first just to see the demo, and the consultant matched the exact PHP & MySQL project our faculty approved."',
       name: 'Diya Verma',
       course: 'BSc IT · Jaipur',
       project: 'Doctor Appointment & Hospital Management System'
