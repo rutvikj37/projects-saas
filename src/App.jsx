@@ -208,6 +208,7 @@ function ConsultationFlow({
   selectedPackage,
   setSelectedPackage,
   formError,
+  formErrorField,
   payBusy,
   payBtnLabel,
   onPaySubmit,
@@ -244,10 +245,13 @@ function ConsultationFlow({
           type="text"
           placeholder="e.g. Priya Sharma"
           autoComplete="name"
+          aria-invalid={formErrorField === 'name' || undefined}
+          className={formErrorField === 'name' ? 'is-invalid' : undefined}
           value={form.name}
           onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
           required
         />
+        {formErrorField === 'name' && <p className="field-error" role="alert">{formError}</p>}
       </div>
 
       <div>
@@ -257,10 +261,14 @@ function ConsultationFlow({
           type="tel"
           placeholder="+91 98765 43210"
           autoComplete="tel"
+          inputMode="tel"
+          aria-invalid={formErrorField === 'phone' || undefined}
+          className={formErrorField === 'phone' ? 'is-invalid' : undefined}
           value={form.phone}
           onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
           required
         />
+        {formErrorField === 'phone' && <p className="field-error" role="alert">{formError}</p>}
       </div>
 
       <div>
@@ -268,6 +276,8 @@ function ConsultationFlow({
         <select
           id={`${idPrefix}-course`}
           value={form.course}
+          aria-invalid={formErrorField === 'course' || undefined}
+          className={formErrorField === 'course' ? 'is-invalid' : undefined}
           onChange={(e) => setForm((f) => ({ ...f, course: e.target.value }))}
           required
         >
@@ -278,6 +288,7 @@ function ConsultationFlow({
             </option>
           ))}
         </select>
+        {formErrorField === 'course' && <p className="field-error" role="alert">{formError}</p>}
       </div>
 
       <div>
@@ -298,7 +309,7 @@ function ConsultationFlow({
 
       <PlanPicker idPrefix={`${idPrefix}-plan`} value={selectedPackage} onChange={setSelectedPackage} />
 
-      {formError && (
+      {formError && !formErrorField && (
         <div className="alert-error" role="alert" aria-live="polite">
           {formError}
         </div>
@@ -352,6 +363,15 @@ export default function App() {
     project: ''
   });
   const [formError, setFormError] = useState('');
+  const [formErrorField, setFormErrorField] = useState(''); // name | phone | course
+  useEffect(() => {
+    // Editing the form clears a field error (message + highlight)
+    if (formErrorField) {
+      setFormErrorField('');
+      setFormError('');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.name, form.phone, form.course]);
   const [payBusy, setPayBusy] = useState(false);
   const payBtnLabel = 'Booking…';
   const [receipt, setReceipt] = useState(null);
@@ -580,20 +600,21 @@ export default function App() {
     const phone = form.phone.trim();
     const digits = phone.replace(/\D/g, '');
 
-    if (name.length < 2) {
-      setFormError('Please enter your full name (at least 2 characters).');
-      return;
-    }
+    // Show the message, highlight the field and put the cursor in it
+    const formEl = e.currentTarget;
+    const fail = (field, msg) => {
+      setFormError(msg);
+      setFormErrorField(field);
+      formEl.querySelector(`[id$="-${field}"]`)?.focus();
+    };
+    if (name.length < 2) return fail('name', 'Please enter your full name (at least 2 characters).');
     if (!(digits.length === 10 || (digits.length === 12 && digits.startsWith('91')))) {
-      setFormError('Please enter a valid 10-digit WhatsApp / mobile number.');
-      return;
+      return fail('phone', 'Please enter a valid 10-digit WhatsApp / mobile number.');
     }
-    if (!form.course) {
-      setFormError('Please select your course.');
-      return;
-    }
+    if (!form.course) return fail('course', 'Please select your course.');
 
     setFormError('');
+    setFormErrorField('');
     setPayBusy(true);
     const chosenProject = form.project || 'Not sure yet – help me choose';
 
@@ -665,6 +686,7 @@ export default function App() {
     selectedPackage,
     setSelectedPackage,
     formError,
+    formErrorField,
     payBusy,
     payBtnLabel,
     onPaySubmit: handleOneStepPaySubmit,
@@ -1101,7 +1123,7 @@ export default function App() {
           <div className="consult-card">
             <div className="consult-info">
               <div className="eyebrow">TALK TO US</div>
-              <h2>Book Your Project Consultation</h2>
+              <h2>Book Your FREE Project Consultation</h2>
               <p className="text-muted">
                 Share your details and book a FREE 1-on-1 call with our developer consultant. We&apos;ll walk you
                 through live demos, packages, and training options.

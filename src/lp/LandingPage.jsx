@@ -129,6 +129,8 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const nameRef = useRef(null);
+  const phoneRef = useRef(null);
+  const [errField, setErrField] = useState(''); // name | phone
 
   useEffect(() => {
     if (open && step === 'details') setTimeout(() => nameRef.current?.focus(), 150);
@@ -163,9 +165,18 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
   async function handleDetailsSubmit(e) {
     e.preventDefault();
     const name = form.name.trim();
-    if (name.length < 2) return setError('Please enter your full name.');
-    if (phoneDigits.length !== 10) return setError('Please enter a valid 10-digit WhatsApp number.');
+    if (name.length < 2) {
+      setError('Please enter your full name.');
+      setErrField('name');
+      return nameRef.current?.focus();
+    }
+    if (phoneDigits.length !== 10) {
+      setError('Please enter a valid 10-digit WhatsApp number.');
+      setErrField('phone');
+      return phoneRef.current?.focus();
+    }
     setError('');
+    setErrField('');
     setPixelUserData(phoneDigits, name);
     setBusy(true);
     try {
@@ -252,32 +263,50 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
                 type="text"
                 autoComplete="name"
                 placeholder="e.g. Priya Sharma"
+                aria-invalid={errField === 'name' || undefined}
+                className={errField === 'name' ? 'is-invalid' : undefined}
                 value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                onChange={(e) => {
+                  setForm((f) => ({ ...f, name: e.target.value }));
+                  if (errField === 'name') {
+                    setErrField('');
+                    setError('');
+                  }
+                }}
               />
+              {errField === 'name' && <em className="lp-field-error" role="alert">{error}</em>}
             </label>
 
             <label className="lp-field">
               <span>WhatsApp number</span>
-              <div className="lp-phone">
+              <div className={`lp-phone ${errField === 'phone' ? 'is-invalid' : ''}`}>
                 <span className="lp-phone-cc">+91</span>
                 <input
+                  ref={phoneRef}
                   type="tel"
+                  aria-invalid={errField === 'phone' || undefined}
                   inputMode="numeric"
                   autoComplete="tel-national"
                   placeholder="98765 43210"
                   maxLength={14}
                   value={form.phone}
-                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, phone: e.target.value }));
+                    if (errField === 'phone') {
+                    setErrField('');
+                    setError('');
+                  }
+                  }}
                 />
               </div>
+              {errField === 'phone' && <em className="lp-field-error" role="alert">{error}</em>}
             </label>
 
             <div className="lp-plan-pick">
               <PlanPicker idPrefix="lp-plan" value={plans} onChange={setPlans} compact />
             </div>
 
-            {error && (
+            {error && !errField && (
               <div className="lp-error" role="alert">
                 {error}
               </div>

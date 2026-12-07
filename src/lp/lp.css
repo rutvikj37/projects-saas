@@ -1158,3 +1158,22 @@ button {
 .lp-plan-pick {
   margin: 4px 0 14px;
 }
+
+/* Invalid field highlight */
+.lp-field input.is-invalid,
+.lp-phone.is-invalid input,
+.lp-phone.is-invalid .lp-phone-cc {
+  border-color: #dc2626;
+}
+.lp-field input.is-invalid:focus,
+.lp-phone.is-invalid input:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+.lp-field-error {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 500;
+  color: #dc2626;
+}

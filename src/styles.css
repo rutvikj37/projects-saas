@@ -1698,3 +1698,30 @@ a:hover { color: var(--blue-hover); }
 @media (max-width: 640px) {
   .packages-grid-4 { grid-template-columns: 1fr; }
 }
+
+/* Consultation form UX */
+.consult-form input.is-invalid,
+.consult-form select.is-invalid {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+/* Keep the section title clear of the sticky header when scrolled to */
+#consult,
+#packages {
+  scroll-margin-top: 90px;
+}
+/* Close button stays visible while the long popup scrolls */
+.modal-panel-consult .modal-close {
+  position: sticky;
+  top: 0;
+  float: right;
+  margin: -12px -12px 0 0;
+  z-index: 2;
+  background: #fff;
+}
+.field-error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #dc2626;
+  font-weight: 500;
+}
