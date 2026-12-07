@@ -1154,3 +1154,7 @@ button {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+.lp-plan-pick {
+  margin: 4px 0 14px;
+}

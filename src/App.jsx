@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SITE_CONFIG } from './config.js';
 import { CATALOG_DATA } from './data/catalogData.js';
+import PlanPicker, { planSummary } from './PlanPicker.jsx';
 
 function getTypeBadgeClass(type) {
   if (type === 'App') return 'type-app';
@@ -235,17 +236,6 @@ function ConsultationFlow({
 
   return (
     <form className="consult-form" onSubmit={onPaySubmit} noValidate>
-      {selectedPackage && (
-        <div className="selected-pkg-banner">
-          <span>
-            Selected Package: <strong>{selectedPackage}</strong>
-          </span>
-          <button type="button" className="link-btn" onClick={() => setSelectedPackage('')}>
-            Change
-          </button>
-        </div>
-      )}
-
       <div>
         <label htmlFor={`${idPrefix}-name`}>Full Name *</label>
         <input
@@ -306,6 +296,8 @@ function ConsultationFlow({
         </select>
       </div>
 
+      <PlanPicker idPrefix={`${idPrefix}-plan`} value={selectedPackage} onChange={setSelectedPackage} />
+
       {formError && (
         <div className="alert-error" role="alert" aria-live="polite">
           {formError}
@@ -351,7 +343,7 @@ export default function App() {
   const [policyModal, setPolicyModal] = useState(null);
   const [consultModalOpen, setConsultModalOpen] = useState(false);
 
-  const [selectedPackage, setSelectedPackage] = useState('');
+  const [selectedPackage, setSelectedPackage] = useState([]); // selected plan ids (checkboxes)
   const [step, setStep] = useState('form'); // form | done
   const [form, setForm] = useState({
     name: '',
@@ -561,7 +553,7 @@ export default function App() {
       setForm((prev) => ({ ...prev, project: opts.project }));
     }
     if (opts.pkg) {
-      setSelectedPackage(`${opts.pkg.name} (${opts.pkg.price})`);
+      setSelectedPackage((prev) => (prev.includes(opts.pkg.id) ? prev : [...prev, opts.pkg.id]));
     }
     setNavOpen(false);
     setSelectedProjectModal(null);
@@ -614,7 +606,7 @@ export default function App() {
           phone,
           course: form.course,
           project: chosenProject,
-          selected_package: selectedPackage,
+          selected_package: planSummary(selectedPackage),
           tracking: trackingRef.current,
           user_agent: navigator.userAgent,
           event_source_url: window.location.href
@@ -639,7 +631,7 @@ export default function App() {
 
   function handleResetBooking() {
     setForm({ name: '', phone: '', course: '', project: '' });
-    setSelectedPackage('');
+    setSelectedPackage([]);
     setReceipt(null);
     setFormError('');
     setStep('form');

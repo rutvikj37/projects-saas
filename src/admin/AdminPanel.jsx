@@ -125,7 +125,7 @@ function LeadDetails({ lead }) {
         ['WhatsApp / Mobile', lead.phone ? `+${waNumber(lead.phone)}` : ''],
         ['Course', lead.course],
         ['Project interested in', lead.project],
-        ['Package selected', lead.selected_package],
+        ['Plans selected', lead.selected_package],
         ['Budget', lead.budget && !/^not decided/i.test(lead.budget) ? lead.budget : '']
       ]
     },

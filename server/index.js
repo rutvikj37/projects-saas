@@ -438,7 +438,7 @@ async function handleFreeConsultation(req, res) {
   const course = String(body.course || '').trim().slice(0, 60);
   const budget = String(body.budget || '').trim().slice(0, 60) || 'Not Decided Yet';
   const project = String(body.project || '').trim().slice(0, 160) || 'Not sure yet – help me choose';
-  const selectedPackage = String(body.selected_package || '').trim().slice(0, 80);
+  const selectedPackage = String(body.selected_package || '').trim().slice(0, 300);
   const tracking = body.tracking && typeof body.tracking === 'object' ? body.tracking : {};
   const userAgent = String(body.user_agent || req.headers['user-agent'] || '').slice(0, 400);
   const sourceUrl = String(body.event_source_url || '').slice(0, 500);

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SITE_CONFIG } from '../config.js';
 import { CATALOG_DATA } from '../data/catalogData.js';
 import { pickVariant } from './variants.js';
+import PlanPicker, { planSummary } from '../PlanPicker.jsx';
 
 const BRAND = SITE_CONFIG.brandName;
 const WA_DIGITS = (SITE_CONFIG.contact.whatsappNumber || '').replace(/\D/g, '');
@@ -124,6 +125,7 @@ function TrustLine() {
 function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) {
   const [step, setStep] = useState('course'); // course | details | done
   const [form, setForm] = useState({ name: '', phone: '', course: '' });
+  const [plans, setPlans] = useState([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const nameRef = useRef(null);
@@ -175,7 +177,7 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
           phone: phoneDigits,
           course: form.course,
           project: 'Not sure yet – help me choose',
-          selected_package: '',
+          selected_package: planSummary(plans),
           tracking: { ...trackingRef.current, fbp: readCookie('_fbp') || trackingRef.current.fbp, variant: variantKey },
           user_agent: navigator.userAgent,
           event_source_url: window.location.href
@@ -270,6 +272,10 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
                 />
               </div>
             </label>
+
+            <div className="lp-plan-pick">
+              <PlanPicker idPrefix="lp-plan" value={plans} onChange={setPlans} compact />
+            </div>
 
             {error && (
               <div className="lp-error" role="alert">
