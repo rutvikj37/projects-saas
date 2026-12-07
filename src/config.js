@@ -3,7 +3,7 @@ export const SITE_CONFIG = {
   logoText: 'T',
   logoImageUrl: '/apple-touch-icon.png',
   tagline: 'Final year projects, developer training & internships',
-  metaPixelId: '', // Optional: paste your Meta Pixel ID (e.g. '123456789012345') to auto-track PageView, InitiateCheckout & Lead
+  metaPixelId: '1174114034977515', // Optional: paste your Meta Pixel ID (e.g. '123456789012345') to auto-track PageView, InitiateCheckout & Lead
 
   contact: {
     whatsappNumber: '919227048595',
