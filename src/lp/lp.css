@@ -1138,3 +1138,19 @@ button {
   padding: 4px 9px;
   border-radius: 8px;
 }
+
+.lp-pkg-note {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lp-muted);
+}
+@media (min-width: 768px) {
+  .lp-packages {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1100px) {
+  .lp-packages {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

@@ -1073,15 +1073,18 @@ export default function App() {
           <div className="section-head-center">
             <div className="eyebrow eyebrow-purple">PACKAGES</div>
             <h2>Choose the support you need</h2>
-            <p className="text-muted">Not sure which one? Book a FREE consultation and our developer will recommend the right package.</p>
+            <p className="text-muted">Start with the project, then add only what you need. Not sure? Book a FREE consultation and our developer will guide you.</p>
           </div>
-          <div className="grid-3 packages-grid">
+          <div className="packages-grid packages-grid-4">
             {SITE_CONFIG.packages.map((pk) => (
               <article className={`package-card ${pk.featured ? 'featured' : ''}`} key={pk.id}>
                 <div className="package-badge">{pk.badge}</div>
                 <h3 className="package-name">{pk.name}</h3>
                 <div className="package-desc">{pk.desc}</div>
-                <div className="package-price">{pk.price}</div>
+                <div className="package-price">
+                  {pk.price}
+                  {pk.priceNote && <span className="package-price-note"> {pk.priceNote}</span>}
+                </div>
                 <div className="package-items">
                   {pk.items.map((it) => (
                     <div className="package-item" key={it}>
@@ -1093,7 +1096,7 @@ export default function App() {
                   ))}
                 </div>
                 <button type="button" className="package-btn" onClick={() => openConsultPopup({ pkg: pk })}>
-                  Choose {pk.name}
+                  {pk.badge === 'ADD-ON' ? 'Add this' : 'Get started'}
                 </button>
               </article>
             ))}

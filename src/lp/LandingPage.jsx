@@ -592,14 +592,17 @@ export default function LandingPage() {
         {/* PACKAGES */}
         <section className="lp-section lp-section-tint">
           <div className="lp-wrap">
-            <h2 className="lp-h2 lp-center-text">Simple packages, after your consultation</h2>
-            <p className="lp-lead lp-center-text">No need to choose now. Your developer will recommend the right one on the call.</p>
+            <h2 className="lp-h2 lp-center-text">Simple pricing, after your consultation</h2>
+            <p className="lp-lead lp-center-text">Start with the project, then add only what you need. Your developer will guide you on the FREE call.</p>
             <div className="lp-packages">
               {SITE_CONFIG.packages.map((pkg) => (
                 <div key={pkg.id} className={`lp-pkg ${pkg.featured ? 'featured' : ''}`}>
                   {pkg.badge && <span className="lp-pkg-badge">{pkg.badge}</span>}
                   <h3>{pkg.name}</h3>
-                  <p className="lp-pkg-price">{pkg.price}</p>
+                  <p className="lp-pkg-price">
+                    {pkg.price}
+                    {pkg.priceNote && <span className="lp-pkg-note"> {pkg.priceNote}</span>}
+                  </p>
                   <p className="lp-pkg-desc">{pkg.desc}</p>
                   <ul>
                     {pkg.items.map((it) => (

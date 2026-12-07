@@ -23,53 +23,64 @@ export const SITE_CONFIG = {
       '100% adjusted against your selected project package, or refunded if no suitable project matches your requirement.'
   },
 
+  // Pricing: start with the project, then add only what you need
   packages: [
     {
-      id: 'basic',
-      badge: '',
-      name: 'Basic',
-      desc: 'Complete project files ready for submission.',
-      price: '₹4,999',
-      suggestedBudget: 'Below ₹5,000',
-      featured: false,
+      id: 'project-source-code',
+      badge: 'START HERE',
+      name: 'Project with Source Code',
+      desc: 'Your complete working project, ready to run.',
+      price: '₹5,000',
+      priceNote: '',
+      featured: true,
       items: [
         'Complete working source code',
-        'Database files & SQL/NoSQL schema',
-        'Project report & synopsis',
-        'Viva-ready PPT presentation',
+        'Database files & schema',
+        'Project matched to your course',
         'Step-by-step installation guide'
       ]
     },
     {
-      id: 'developer-pro',
-      badge: 'MOST POPULAR',
-      name: 'Developer Support',
-      desc: 'Our developer helps you build, run & understand.',
-      price: '₹6,999',
-      suggestedBudget: '₹5,000 – ₹10,000',
-      featured: true,
+      id: 'developer-training',
+      badge: 'ADD-ON',
+      name: 'Dedicated Developer for Training',
+      desc: 'A developer trains you on your project 1-on-1.',
+      price: '₹3,000',
+      priceNote: '',
+      featured: false,
       items: [
-        'Everything in Basic',
-        'Dedicated developer 1-on-1 help',
+        'Dedicated developer 1-on-1',
         'Full code explained module by module',
-        'Customizations & laptop setup support',
-        'Live working demo before submission'
+        'Laptop setup & customization help',
+        'Live working demo'
       ]
     },
     {
-      id: 'career-certificate',
-      badge: 'BEST VALUE',
-      name: 'Developer + Certificate',
-      desc: 'Full developer help plus Techxsolutions certificate.',
-      price: '₹8,999',
-      suggestedBudget: '₹5,000 – ₹10,000',
+      id: 'ppt-viva',
+      badge: 'ADD-ON',
+      name: 'PPT & Viva Presentation',
+      desc: 'Be ready to present and answer your examiner.',
+      price: '₹2,000',
+      priceNote: '',
       featured: false,
       items: [
-        'Everything in Developer Support',
-        'Techxsolutions Company Internship Certificate*',
-        'Project Completion Certificate included*',
-        'Live practical training & mock viva prep',
-        'Cloud / live server deployment help'
+        'Viva-ready PPT presentation',
+        'Presentation guidance',
+        'Likely viva questions & answers'
+      ]
+    },
+    {
+      id: 'internship-certificate',
+      badge: 'ADD-ON',
+      name: 'Internship Certificate',
+      desc: 'Techxsolutions company internship certificate.',
+      price: '₹2,000',
+      priceNote: '/ person',
+      featured: false,
+      items: [
+        'Techxsolutions Internship Certificate*',
+        'Issued for each team member',
+        'Useful for college submission & resume'
       ]
     }
   ],
@@ -109,7 +120,7 @@ export const SITE_CONFIG = {
   },
 
   packageFootnote:
-    '*Official Techxsolutions company internship & project completion certificates are issued upon completing the guided walkthrough and evaluation task.',
+    'Start with the project and add only what you need. *Internship certificate is ₹2,000 per person, issued after completing the guided walkthrough and evaluation task.',
 
   testimonials: [
     {
@@ -125,7 +136,7 @@ export const SITE_CONFIG = {
       sample: false,
       rating: 5,
       quote:
-        '"I chose the ₹8,999 plan because I needed both viva preparation and a valid company certificate for college submission. Got the working code, report, PPT, and Techxsolutions certificate on time."',
+        '"I took the PPT & viva prep and the internship certificate along with my project because I needed both for college submission. Got the working code, PPT, and Techxsolutions certificate on time."',
       name: 'Sneha Nair',
       course: 'MCA · Kochi',
       project: 'Face Recognition Attendance System'

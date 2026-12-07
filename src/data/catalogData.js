@@ -417,7 +417,7 @@ export const CATALOG_DATA = {
     },
     {
       q: 'Will a developer explain the code and prepare me for viva?',
-      a: 'Yes. In the Developer Support (₹6,999) and Developer + Certificate (₹8,999) packages, our dedicated developer walks you through every module, database table, and likely viva/interview questions.'
+      a: 'Yes. With the Dedicated Developer for Training add-on (₹3,000), our developer walks you through every module, database table, and likely viva/interview questions.'
     },
     {
       q: 'Do you format PPT and project reports as per college guidelines?',
@@ -425,7 +425,7 @@ export const CATALOG_DATA = {
     },
     {
       q: 'Do you provide a company internship & completion certificate?',
-      a: 'Yes, in the Developer + Certificate (₹8,999) package you receive official Techxsolutions company internship and project completion certificates upon completing the guided walkthrough and evaluation task.'
+      a: 'Yes. The Internship Certificate add-on is ₹2,000 per person. You receive an official Techxsolutions company internship certificate upon completing the guided walkthrough and evaluation task.'
     }
   ]
 };
