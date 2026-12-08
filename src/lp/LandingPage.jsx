@@ -196,9 +196,9 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
-      // Same eventID as the server-side Conversions API Lead event → Meta counts it once
-      track('Lead', { content_name: 'Free Consultation', content_category: form.course }, data.inquiry_id);
-      setStep('done');
+      // Thank-you page fires the Meta Lead event (eventID = booking ID, de-duplicated with the server event)
+      window.location.assign(`/thank-you/?id=${encodeURIComponent(data.inquiry_id)}&c=${encodeURIComponent(form.course)}`);
+      return;
     } catch (err) {
       setError(err.message);
     } finally {

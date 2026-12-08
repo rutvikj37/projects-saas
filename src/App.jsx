@@ -638,11 +638,9 @@ export default function App() {
         throw new Error(data.error || 'Something went wrong. Please try again or WhatsApp us.');
       }
       setReceipt(data);
-      setStep('done');
-      trackMetaEvent('Lead', {
-        content_name: chosenProject,
-        content_category: form.course
-      });
+      // Thank-you page fires the Meta Lead event (eventID = booking ID, de-duplicated with the server event)
+      window.location.assign(`/thank-you/?id=${encodeURIComponent(data.inquiry_id)}&c=${encodeURIComponent(form.course)}`);
+      return;
     } catch (err) {
       setFormError(err.message);
     } finally {

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Thank You – Techxsolutions</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0B1B3F" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <!-- Meta Pixel Code -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1174114034977515');
+      fbq('track', 'PageView');
+      // Lead conversion: fired once per booking. eventID = booking ID, so Meta de-duplicates it
+      // against the server-side Conversions API event.
+      (function () {
+        try {
+          var sp = new URLSearchParams(location.search);
+          var id = sp.get('id') || '';
+          if (!id) return;
+          var key = 'tx_lead_tracked_' + id;
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, '1');
+          fbq('track', 'Lead', { content_name: 'Free Consultation', content_category: sp.get('c') || '' }, { eventID: id });
+        } catch (e) {}
+      })();
+    </script>
+    <!-- End Meta Pixel Code -->
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        background: linear-gradient(160deg, #0b1b3f 0%, #1a2f8f 100%);
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+      }
+      .ty-card {
+        width: 100%;
+        max-width: 440px;
+        background: #fff;
+        border-radius: 20px;
+        padding: 32px 24px 28px;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      }
+      .ty-logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: #0b1b3f; text-decoration: none; }
+      .ty-logo img { border-radius: 8px; }
+      .ty-icon {
+        width: 76px; height: 76px; margin: 22px auto 14px;
+        border-radius: 50%; background: #dcfce7;
+        display: grid; place-items: center;
+        animation: pop 0.45s ease-out both;
+      }
+      @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      h1 { margin: 0 0 10px; font-size: 26px; line-height: 1.25; }
+      .ty-msg { margin: 0 0 6px; font-size: 18px; font-weight: 600; color: #15803d; }
+      .ty-sub { margin: 0 0 22px; font-size: 15px; line-height: 1.5; color: #475569; }
+      .ty-id { display: inline-block; margin: 0 0 20px; font-size: 13px; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 5px 12px; }
+      .ty-id:empty { display: none; }
+      .ty-btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: 100%; min-height: 50px; border-radius: 12px;
+        font-size: 16px; font-weight: 700; text-decoration: none;
+      }
+      .ty-btn-wa { background: #25d366; color: #fff; }
+      .ty-btn-ghost { margin-top: 10px; color: #0b1b3f; border: 1.5px solid #cbd5e1; }
+      .ty-note { margin: 18px 0 0; font-size: 13px; color: #94a3b8; }
+    </style>
+  </head>
+  <body>
+    <main class="ty-card">
+      <a class="ty-logo" href="/">
+        <img src="/apple-touch-icon.png" alt="" width="30" height="30" />
+        Techxsolutions
+      </a>
+      <div class="ty-icon" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </div>
+      <h1>Thank You!</h1>
+      <p class="ty-msg">Our team will call you shortly.</p>
+      <p class="ty-sub">Your FREE consultation request has been received. Keep your phone nearby, we'll call you on WhatsApp to guide you with your final year project.</p>
+      <p class="ty-id" id="ty-id"></p>
+      <a class="ty-btn ty-btn-wa" href="https://wa.me/919227048595?text=Hi%20Techxsolutions%2C%20I%20just%20booked%20a%20free%20consultation." target="_blank" rel="noopener noreferrer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z" /></svg>
+        Chat with us on WhatsApp
+      </a>
+      <a class="ty-btn ty-btn-ghost" href="/projects">Browse all 30 projects</a>
+      <p class="ty-note">Can't wait? Message us anytime on +91 92270 48595</p>
+    </main>
+    <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1174114034977515&ev=PageView&noscript=1" /></noscript>
+    <script>
+      (function () {
+        var id = new URLSearchParams(location.search).get('id') || '';
+        if (/^FYP-[A-Z0-9]{6}$/.test(id)) {
+          var el = document.getElementById('ty-id');
+          if (el) el.textContent = 'Booking ID: ' + id;
+        }
+      })();
+    </script>
+  </body>
+</html>

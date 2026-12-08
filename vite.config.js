@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
  * Redirect them to /admin/ and /lp/ in dev and preview (nginx does the same in production).
  */
 function trailingSlashRedirect() {
-  const sections = ['/admin', '/lp'];
+  const sections = ['/admin', '/lp', '/thank-you'];
   const middleware = (req, res, next) => {
     const [pathname, query] = (req.url || '').split('?');
     if (sections.includes(pathname)) {
@@ -36,7 +36,8 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         lp: resolve(__dirname, 'lp/index.html'),
-        admin: resolve(__dirname, 'admin/index.html')
+        admin: resolve(__dirname, 'admin/index.html'),
+        thankYou: resolve(__dirname, 'thank-you/index.html')
       }
     }
   },
