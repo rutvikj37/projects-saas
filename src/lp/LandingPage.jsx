@@ -115,7 +115,7 @@ function CtaButton({ onClick, children, className = '' }) {
 function TrustLine() {
   return (
     <p className="lp-trust-line">
-      ✅ 100% FREE · No payment needed · Our team calls you on WhatsApp
+      ✅ 100% FREE · No payment needed · Our team will call you
     </p>
   );
 }
@@ -254,7 +254,7 @@ function BookingSheet({ open, onClose, trackingRef, variantKey, weeklyBooked }) 
             <h2 id="lp-sheet-title" className="lp-sheet-title">
               Where should our team call you?
             </h2>
-            <p className="lp-sheet-sub">Free consultation. Our team will call you on WhatsApp soon.</p>
+            <p className="lp-sheet-sub">Free consultation. Our team will call you shortly.</p>
 
             <label className="lp-field">
               <span>Full name</span>
@@ -507,7 +507,7 @@ export default function LandingPage() {
           <div className="lp-wrap lp-narrow">
             <h2 className="lp-h2">What you get in the FREE consultation</h2>
             <div className="lp-get-grid">
-              <div className="lp-get"><span>👨‍💻</span><h3>1-on-1 call with a developer</h3><p>15–20 min on WhatsApp. Free, no payment needed.</p></div>
+              <div className="lp-get"><span>👨‍💻</span><h3>1-on-1 call with a developer</h3><p>15–20 min phone call. Free, no payment needed.</p></div>
               <div className="lp-get"><span>🎯</span><h3>The right project for you</h3><p>Matched to your course, college rules and tech stack.</p></div>
               <div className="lp-get"><span>🖥️</span><h3>Live project demo</h3><p>See the exact project working before you decide.</p></div>
               <div className="lp-get"><span>💰</span><h3>Clear price, no pressure</h3><p>Consultation is free. You decide only after seeing the demo.</p></div>
@@ -617,7 +617,7 @@ export default function LandingPage() {
             <h2 className="lp-h2 lp-center-text">How it works</h2>
             <ol className="lp-steps">
               <li><b>1</b><div><h3>Book your FREE consultation</h3><p>Just your course, name and WhatsApp number. Takes 20 seconds.</p></div></li>
-              <li><b>2</b><div><h3>Our team calls you</h3><p>We connect with you on WhatsApp soon after booking.</p></div></li>
+              <li><b>2</b><div><h3>Our team calls you</h3><p>We call you shortly after you book.</p></div></li>
               <li><b>3</b><div><h3>Talk to our developer</h3><p>Get your project matched, see the demo, get the exact price.</p></div></li>
               <li><b>4</b><div><h3>Get your project in 24–72 hrs</h3><p>Set up on your laptop with code, report, PPT and viva prep.</p></div></li>
             </ol>

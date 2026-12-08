@@ -1130,7 +1130,7 @@ export default function App() {
               <div className="steps-list">
                 {[
                   { n: 1, t: 'Enter your name, WhatsApp & course' },
-                  { n: 2, t: 'Our team calls you on WhatsApp (free)' },
+                  { n: 2, t: 'Our team calls you (free)' },
                   { n: 3, t: 'Get instant WhatsApp demo & roadmap' }
                 ].map((s, i) => (
                   <div className={`step-row ${step === 'done' || i === 0 ? 'active' : ''}`} key={s.n}>
